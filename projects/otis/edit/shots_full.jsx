@@ -58,8 +58,8 @@ function Door({ x, y, s = 1, open = 0 }) {   // modern elevator doors with the n
 }
 const CROWD = ["skeptic", "sailor", "red", "old", "bookie"];
 
-const A = { S1: 0, S2: 4.13, S3: 6.30, S4: 8.16, S5: 10.28, S6: 11.36, S7: 13.44, S8: 14.68, S9: 16.04, S10: 25.22, S11: 27.04, S12: 28.80, S13: 31.03, S14: 31.89, S15: 34.57, S16: 37.17 };
-export const T = 40.3;
+const A = { S1: 0, S2: 4.13, S3: 6.30, S4: 8.16, S5: 10.28, S6: 11.36, S7: 13.44, S8: 14.68, S9: 16.04, S10: 25.22, S11: 27.04, S12: 28.80, S13: 31.03, S14: 31.89, S15: 34.57, S16: 37.2 };
+export const T = 37.6;
 export const CAP_Y = 1330;
 const UP = 9;   // platform height for the stunt
 
@@ -144,16 +144,8 @@ export const SHOTS = [
   // 34.57 his name is still on lifts all over the world
   { name: "S15", at: A.S15, scene: "city", p: C.S15, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => [<Door x={190} y={400} s={key([[0, 0.9], [2.5, 0.96]], t)} open={key([[1.2, 0], [2.4, 0.6]], t)} />] },
-  // 37.17 bow, «реальная история», share call
-  { name: "S16", at: A.S16, scene: "hall", capY: 1660, blur: 7, p: C.S16, enter: "fade", cam: (t) => ({ s: key([[0, 1.0], [3.1, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S16(t), { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true, blinks: [0.7] }, arms: { r: ["down", "point", 1.3] } })],
-    top: (t) => [<Label x={130} y={230} w={820} size={60} text="РЕАЛЬНАЯ ИСТОРИЯ" bg="#FFE45C" s={pop(t, 0.1, 1.1)} rot={-3} />,
-      t > 1.23 ? <frame x={190} y={170} width={700} height={300} layout="none" origin="center" animate={S(pop(t, 1.23, 3) * (1 + 0.04 * Math.sin(t * 9)), -4)}>
-        <rect x={12} y={16} width={680} height={270} radius={40} fill="#1E1418" />
-        <rect x={0} y={0} width={680} height={270} radius={40} fill="#4C9AE8" strokeColor={INK} strokeWidth={9} />
-        {P_("M70 150 L230 70 L190 220 L160 165 Z", { fill: "#FFFFFF", stroke: { width: 8, color: INK } })}{P_("M160 165 L230 70", { stroke: { width: 6, color: INK } })}
-        <text x={230} y={50} width={430} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={70} color="#FFFFFF" strokeColor={INK} strokeWidth={5}>СКИНЬ</text>
-        <text x={230} y={140} width={430} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={70} color="#FFE45C" strokeColor={INK} strokeWidth={5}>ДРУГУ</text>
-      </frame> : null] },
+  // 37.2 loop: back to the very first frame (Otis on the platform at the start of the rise) so the replay joins seamlessly
+  { name: "S16", at: A.S16, scene: "hall", blur: 7, capY: 1660, p: () => C.S1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    mid: () => [OTIS(C.S1(0), { face: { eyes: "smug", brows: "up", mouth: "smirk", stache: true }, arms: { r: ["down"] } })] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
