@@ -41,7 +41,7 @@ function tower(root, M) {
   // spring (helix) — compressed while the rope pulls, released when cut
   const springPts = (len) => { const p = []; for (let i = 0; i <= 120; i++) { const u = i / 120; p.push(new THREE.Vector3(Math.cos(u * Math.PI * 12) * 0.12 * (0.6 + len), 2.7 + u * 0.05, -0.3 + Math.sin(u * Math.PI * 12) * 0.12)); } return p; };
   const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts(0)), 200, 0.025, 6), M.spring); spring.castShadow = true; car.add(spring);
-  const pawls = [-1, 1].map((sx) => { const p = new THREE.Group(); p.position.set(sx * 0.85, 2.55, -0.3); car.add(p);
+  const pawls = [-1, 1].map((sx) => { const p = new THREE.Group(); p.position.set(sx * 0.5, 2.55, -0.3); car.add(p);
     const arm = mesh(p, new THREE.BoxGeometry(0.5, 0.1, 0.16), M.pawl, sx * 0.25, 0, 0); return { p, sx, arm }; });
   // rope: from pulley down to crossbar (upper part) + loose stub after the cut
   const rope = mesh(g, new THREE.CylinderGeometry(0.035, 0.035, 1, 10), M.rope, 0, 0, 0);
@@ -56,7 +56,7 @@ function tower(root, M) {
       rope.scale.y = Math.max(0.01, TOP - ropeBot); rope.position.set(0, (TOP + ropeBot) / 2, -0.3);
       stub.visible = cut; crate.visible = !!P.crate;
       const pw = P.crate ? 0 : (P.pawl ?? 0);
-      for (const q of pawls) { q.p.rotation.z = -q.sx * pw * 0.35; q.arm.position.x = q.sx * (0.25 + pw * 0.18); }
+      for (const q of pawls) { q.p.rotation.z = -q.sx * pw * 0.35; q.arm.position.x = q.sx * (0.25 + pw * 0.42); }
       spring.scale.set(1 + pw * 0.4, 1, 1 + pw * 0.4);
     },
   };
