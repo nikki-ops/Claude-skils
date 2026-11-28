@@ -1,5 +1,8 @@
 // «Отис» — 16 shots on the Dipper voice. Sets: Three.js (scenes3.js), characters: 2D Toon. Times = sentence starts of audio/segments.json.
 import { Toon, OUTFIT, INK } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/char.jsx";
+import { armSeq, armLoop, gesture, stand as idle, crouch, jump, laughPose, mix } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/motion.mjs";
+const HIPS = [[212, 440], [120, 520], [120, 600], [190, 610]], DOWN = [[212, 440], [192, 540], [178, 630], [176, 700]], UPA = [[212, 440], [120, 420], [110, 330], [138, 246]];
+OUTFIT.critic = { body: "#5A3A4A", shade: "#3E2834", hat: "bowler", tie: "#E8B23A" };
 
 OUTFIT.otis = { body: "#2E2A3A", shade: "#1C1926", hat: null, tie: "#C9302C" };
 OUTFIT.helper = { body: "#4CC24A", shade: "#2F9A33", hat: "straw", overalls: true };
@@ -69,7 +72,7 @@ export const C = {
   S3: (t) => ({ cx: 1.8, cy: key([[0, 8.0], [1.9, 9.0]], t), cz: 3.2, tx: 0, ty: 11.5, tz: 0, fov: 50, plat: 6.5, crate: 1 }),
   S4: (t) => ({ cx: 4.0, cy: 2.2, cz: 6.0, tx: 0, ty: 4.0, tz: 0, fov: 55, crate: 1, cut: 1, cutT: t, plat: Math.max(0, 7 - 4.9 * t * t * 1.4), shake: t > 1.3 && t < 1.7 ? 1 : 0 }),
   S5: (t) => ({ cx: 0.5, cy: 1.6, cz: 7.5, tx: 0, ty: 1.4, tz: 0, fov: 50, crate: 1, cut: 1, cutT: 2, plat: 0 }),
-  S6: (t) => ({ cx: key([[0, -0.3], [2.0, 0.2]], t), cy: 1.2, cz: 6.2, tx: 0, ty: key([[0, 3.2], [2.0, 3.5]], t), tz: 0, fov: 60, plat: UP }),
+  S6: (t) => ({ cx: key([[0, -0.3], [2.0, 0.2]], t), cy: 1.2, cz: 6.2, tx: 0, ty: key([[0, 2.7], [2.0, 2.9]], t), tz: 0, fov: 64, plat: UP }),
   S7: (t) => ({ cx: key([[0, 3.9], [1.2, 3.7]], t), cy: 10.6, cz: key([[0, 2.6], [1.2, 2.3]], t), tx: 2.5, ty: 11.5, tz: 0.4, fov: 50, plat: UP }),
   S8: (t) => ({ cx: 0.5, cy: UP + 1.2, cz: key([[0, 2.6], [1.3, 2.2]], t), tx: -0.3, ty: UP + 1.6, tz: 0.35, fov: 48, plat: UP }),
   S9: (t) => { const ph = t < 1.7 ? 1 : t < 4.24 ? 2 : t < 6.05 ? 3 : 4, cut = ph === 4 ? 1 : 0;
@@ -84,17 +87,20 @@ export const C = {
   S16: (t) => ({ cx: key([[0, 1.0], [3.1, 0.6]], t), cy: UP + 0.9, cz: key([[0, 3.0], [3.1, 2.6]], t), tx: -0.3, ty: UP + 1.4, tz: 0.35, fov: 48, plat: UP - 0.3, cut: 1, cutT: 2, pawl: 1 }),
 };
 // Otis standing on the deck (deck top = plat + 0.16), slightly left of centre so the rope stays visible
-const OTIS = (c, extra = {}) => { const p = stand(c, -0.35, (c.plat ?? 0) + 0.16, 0.35, 1.7); return <Toon env="skin" {...p} o="otis" dur={4} face={{ eyes: "smug", brows: "smug", mouth: "smirk", stache: true }} hold={[...BEARD, ...TOPHAT()]} {...extra} />; };
-const crowd = (c, faces, n = 5, z = 3.4, laugh = false, x0 = -2.4, dx = 1.2) => CROWD.slice(0, n).map((o, i) => [o, i]).sort((a, b) => (a[1] % 2) - (b[1] % 2)).map(([o, i]) => <Toon env="skin" {...stand(c, x0 + i * dx, 0, z - (i % 2) * 0.7)} o={o} dur={4} face={faces(i)} laugh={laugh} />);
+const OTIS = (c, extra = {}, t = 0) => { const p = stand(c, -0.35, (c.plat ?? 0) + 0.16, 0.35, 1.7); return <Toon env="skin" {...p} o="otis" dur={4} face={{ eyes: "smug", brows: "smug", mouth: "smirk", stache: true }} hold={[...BEARD, ...TOPHAT()]} pose={mix(idle(t, 2), { r: gesture(t, 1, ["hip", "wave", "point", "hip"]), l: HIPS })} {...extra} />; };
+const crowd = (c, faces, n = 5, z = 3.4, laugh = false, x0 = -2.4, dx = 1.2, t = 0, mode = "idle") => CROWD.slice(0, n).map((o, i) => [o, i]).sort((a, b) => (a[1] % 2) - (b[1] % 2)).map(([o, i]) => <Toon env="skin" {...stand(c, x0 + i * dx, 0, z - (i % 2) * 0.7)} o={o} dur={4} face={faces(i)}
+  pose={mode === "laugh" ? laughPose(t, i * 1.3) : mode === "cheer" ? (((t + i * 0.23) % 0.8) < 0.45 ? mix(jump(((t + i * 0.23) % 0.8) / 0.45), { r: UPA, l: UPA }) : mix(idle(t, i), { r: UPA, l: UPA })) : mix(idle(t, i * 2), { r: gesture(t, i * 1.7, ["down", "hip", "fwd", "up"]), l: armLoop(t + i, [[0, "down"], [0.8, "hip"], [1.6, "down"]]) })} />);
+const CRITIC = (c, X, Z, t, face, mode = "laugh") => <Toon env="skin" {...stand(c, X, 0, Z, 1.65)} o="critic" dur={4} face={{ ...face, stache: true }} pose={mode === "laugh" ? mix(laughPose(t, 0.4), { r: armLoop(t, [[0, "point"], [0.3, "up"], [0.6, "point"]]) }) : mix(idle(t, 3), { r: HIPS, l: HIPS })} />;
 
 export const SHOTS = [
   // 0.00 hook: the platform rises under the dome, he shouts «Рубите трос!»
   { name: "S1", at: A.S1, scene: "hall", capY: 1660, blur: 7, p: C.S1, cam: (t) => ({ s: key([[0, 1.0], [4.1, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S1(t), { face: t < 2.5 ? { eyes: "smug", brows: "up", mouth: "smirk", stache: true } : { eyes: "open", brows: "angry", mouth: "teeth", stache: true }, arms: { r: ["down", "up", 2.5] } })],
+    mid: (t) => [OTIS(C.S1(t), { face: t < 2.5 ? { eyes: "smug", brows: "up", mouth: "smirk", stache: true } : { eyes: "open", brows: "angry", mouth: "teeth", stache: true },
+      pose: mix(t < 2.4 ? idle(t, 2) : crouch(key([[2.4, 0], [2.55, 0.35], [2.8, 0]], t)), { lean: t < 2.4 ? Math.sin(t * 1.5) * 3 : key([[2.4, 0], [2.6, -8], [3.2, -3]], t), r: armSeq(t, [[0, "hip"], [1.2, "wave"], [2.4, "hip"], [2.6, UPA]]), l: t < 2.4 ? HIPS : armSeq(t, [[2.4, HIPS], [2.7, "fwd"]]) }) }, t)],
     top: (t) => [<Boom x={230} y={240} text="РУБИТЕ ТРОС!" s={pop(t, 2.6, 2)} rot={-6} size={96} w={640} />] },
   // 4.13 New York, 1854
   { name: "S2", at: A.S2, scene: "hall", blur: 2, p: C.S2, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.05]], t), x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S2(t)), ...crowd(C.S2(t), () => ({ eyes: "open", brows: "up", mouth: "o" }), 5, 2.4, false, 0.6)],
+    mid: (t) => [OTIS(C.S2(t), {}, t), ...crowd(C.S2(t), () => ({ eyes: "open", brows: "up", mouth: "o" }), 5, 2.4, false, 0.6, 1.2, t)],
     top: (t) => [<Label x={190} y={260} w={700} size={66} text="НЬЮ-ЙОРК, 1854" bg="#FFE45C" s={pop(t, 0.2, 3)} rot={-3} />] },
   // 6.30 hoists hung on one rope
   { name: "S3", at: A.S3, scene: "hall", p: C.S3, enter: "fade", cam: (t) => ({ s: key([[0, 1.0], [1.9, 1.08]], t), x: 0, y: 0 }),
@@ -106,16 +112,17 @@ export const SHOTS = [
   { name: "S5", at: A.S5, scene: "hall", p: C.S5, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
     top: (t) => [<Label x={150} y={300} w={780} size={62} text="ЛЮДЕЙ — НИ ЗА ЧТО" bg="#D21E34" fg="#FFFFFF" s={pop(t, 0.15, 3)} rot={-4} />] },
   // 11.36 the crowd waits for him to crash
-  { name: "S6", at: A.S6, scene: "hall", blur: 5, p: C.S6, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.0, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S6(t)), ...crowd(C.S6(t), (i) => (i % 2 ? { eyes: "open", brows: "sad", mouth: "o", sweat: true } : { eyes: "happy", brows: "up", mouth: "grin" }), 5, 3.4, false, -1.6, 0.8)],
+  { name: "S6", at: A.S6, scene: "hall", blur: 5, capY: 760, p: C.S6, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.0, 1.06]], t), x: 0, y: 0 }),
+    mid: (t) => [OTIS(C.S6(t), {}, t), ...crowd(C.S6(t), (i) => (i % 2 ? { eyes: "open", brows: "sad", mouth: "o", sweat: true } : { eyes: "happy", brows: "up", mouth: "grin" }), 5, 3.4, false, -1.6, 0.8, t, "laugh"),
+      CRITIC(C.S6(t), 0.5, 2.0, t, { eyes: "happy", brows: "angry", mouth: "teeth" })],
     top: (t) => [<Boom x={200} y={260} text="РАЗОБЬЁТСЯ!" s={pop(t, 0.9, 2)} col="#FFFFFF" rot={-5} size={92} />] },
   // 13.44 the helper raises the axe
   { name: "S7", at: A.S7, scene: "hall", capY: 1660, blur: 7, p: C.S7, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [1.2, 1.08]], t), x: 0, y: 0 }),
-    mid: (t) => { const c = C.S7(t); return [OTIS(c, { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true } }),
-      <Toon env="skin" {...stand(c, 2.6, 10.06, 0.5, 1.6)} o="helper" dur={2} flip face={{ eyes: "squint", brows: "angry", mouth: "teeth" }} arms={{ r: ["down", "up", 0.1] }} hold={AXE(key([[0, 40], [0.5, -20]], t))} />]; } },
+    mid: (t) => { const c = C.S7(t); return [OTIS(c, { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true, sweat: true } }, t),
+      <Toon env="skin" {...stand(c, 2.6, 10.06, 0.5, 1.6)} o="helper" dur={2} flip face={{ eyes: "squint", brows: "angry", mouth: "teeth" }} pose={mix(crouch(key([[0, 0], [0.6, 0.45], [1.2, 0.35]], t)), { lean: key([[0, 0], [0.6, -12]], t) + Math.sin(t * 20) * 1.5, r: armSeq(t, [[0, DOWN], [0.5, UPA]]), l: armSeq(t, [[0, DOWN], [0.5, "lift"]]) })} hold={AXE(key([[0, 40], [0.5, -20]], t))} />]; } },
   // 14.68 but Otis had a secret
   { name: "S8", at: A.S8, scene: "hall", capY: 1660, blur: 8, p: C.S8, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S8(t), { face: { eyes: "smug", brows: "smug", mouth: "grin", stache: true, blinks: [0.6] }, arms: { r: ["down", "point", 0.4] } })],
+    mid: (t) => [OTIS(C.S8(t), { face: { eyes: "smug", brows: "smug", mouth: "grin", stache: true, blinks: [0.6] }, pose: mix(idle(t, 5), { lean: -4, r: armSeq(t, [[0, "hip"], [0.4, "point"], [0.9, "wave"], [1.3, "point"]]), l: HIPS }) }, t)],
     top: (t) => [<Label x={210} y={250} w={660} size={66} text="СЕКРЕТ" bg="#FFE45C" s={pop(t, 0.5, 2)} rot={4} />] },
   // 16.04–25.20 blueprint: teeth → spring → catches hidden → rope cut, catches bite
   { name: "S9", at: A.S9, scene: "blue", p: C.S9, enter: "whip", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
@@ -124,19 +131,23 @@ export const SHOTS = [
         t > 6.6 && t < 8 ? <Boom x={230} y={1050} text="КЛАЦ!" s={pop(t, 6.6, 1.4)} col="#FF8A3A" rot={-6} /> : null]; } },
   // 25.22 the axe falls, the rope splits
   { name: "S10", at: A.S10, scene: "hall", blur: 4, p: C.S10, enter: "cut", cam: (t) => ({ s: 1.04, x: t > 0.83 && t < 1.1 ? Math.sin(t * 70) * 12 : 0, y: 0 }),
-    mid: (t) => { const c = C.S10(t); return [<Toon env="skin" {...stand(c, 2.6, 10.06, 0.5, 1.6)} o="helper" dur={2} flip face={{ eyes: "squint", brows: "angry", mouth: "teeth" }} arms={{ r: ["up", "fwd", 0.6] }} hold={AXE(key([[0, -20], [0.8, 110]], t))} />]; },
+    mid: (t) => { const c = C.S10(t); return [<Toon env="skin" {...stand(c, 2.6, 10.06, 0.5, 1.6)} o="helper" dur={2} flip face={{ eyes: "squint", brows: "angry", mouth: "teeth" }} pose={mix(crouch(key([[0, 0.35], [0.6, 0.5], [0.85, 0.1]], t)), { lean: key([[0, -12], [0.6, -16], [0.85, 18], [1.4, 8]], t), r: armSeq(t, [[0, UPA], [0.6, UPA], [0.85, "slap"]]), l: armSeq(t, [[0, "lift"], [0.6, "lift"], [0.85, "fwd"]]) })} hold={AXE(key([[0, -20], [0.6, -30], [0.85, 110]], t))} />]; },
     top: (t) => [<Boom x={200} y={260} text="ХРЯСЬ!" s={pop(t, 0.83, 1.0) * 1.1} rot={-8} />] },
   // 27.04 the platform jerks… and stops
   { name: "S11", at: A.S11, scene: "hall", blur: 3, p: C.S11, enter: "cut", cam: (t) => ({ s: 1.04, x: t < 0.9 ? Math.sin(t * 50) * 10 * (1 - t) : 0, y: 0 }),
-    mid: (t) => [OTIS(C.S11(t), { face: t < 1.0 ? { eyes: "shock", brows: "up", mouth: "o", stache: true } : { eyes: "smug", brows: "smug", mouth: "smirk", stache: true } })],
-    top: (t) => [<Boom x={230} y={300} text="КЛАЦ!" s={pop(t, 0.35, 0.7)} col="#FFFFFF" rot={6} />, <Label x={260} y={1560} w={560} size={60} text="СТОИТ!" bg="#8FD06A" s={pop(t, 1.07, 2)} rot={-3} />] },
+    mid: (t) => [OTIS(C.S11(t), { face: t < 1.0 ? { eyes: "shock", brows: "up", mouth: "o", stache: true, sweat: true } : { eyes: "smug", brows: "smug", mouth: "smirk", stache: true },
+      pose: t < 1.0 ? mix(crouch(key([[0.3, 0], [0.45, 0.5], [1.0, 0.3]], t)), { r: "fwd" && [[212, 440], [120, 520], [70, 560], [20, 560]], l: [[212, 440], [120, 520], [70, 560], [20, 560]] }) : mix(idle(t, 4), { r: HIPS, l: HIPS }) }, t)],
+    top: (t) => [...(t > 0.3 && t < 0.9 ? Array.from({ length: 10 }, (_, k) => { const u = (t - 0.3) / 0.6, a = k * 0.63; return <Boom x={(k % 2 ? 640 : 140) + Math.cos(a) * 160 * u} y={1080 + Math.sin(a) * 120 * u - 80} text="✦" s={0.5 * (1 - u)} col="#FFD34A" rot={k * 30} size={80} w={160} />; }) : []),<Boom x={230} y={300} text="КЛАЦ!" s={pop(t, 0.35, 0.7)} col="#FFFFFF" rot={6} />, <Label x={260} y={1560} w={560} size={60} text="СТОИТ!" bg="#8FD06A" s={pop(t, 1.07, 2)} rot={-3} />] },
   // 28.80 he lifts his hat: «Всё в порядке, господа»
   { name: "S12", at: A.S12, scene: "hall", capY: 1660, blur: 8, p: C.S12, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => { const u = ease((t - 0.3) / 0.35); return [<Toon env="skin" {...stand(C.S12(t), -0.35, UP - 0.3 + 0.16, 0.35, 1.7)} o="otis" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin", stache: true }} arms={{ r: ["down", "up", 0.3] }}
-      hold={[...BEARD, ...TOPHAT(lerp(0, 170, u), lerp(0, -40, u), lerp(0, 20, u))]} />]; } },
+    mid: (t) => { const u = ease((t - 0.3) / 0.35); return [<Toon env="skin" {...stand(C.S12(t), -0.35, UP - 0.3 + 0.16, 0.35, 1.7)} o="otis" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin", stache: true }}
+      pose={mix(idle(t, 6), { lean: key([[0.3, 0], [0.6, 8], [1.0, 2]], t), r: armSeq(t, [[0, "hip"], [0.3, UPA], [0.65, "wave"]]), l: HIPS })} hold={[...BEARD, ...TOPHAT(lerp(0, 170, u), lerp(0, -40, u), lerp(0, 20, u))]} />]; },
+    top: (t) => [t > 1.35 ? <frame x={0} y={0} width={1080} height={1920} layout="none"><rect x={0} y={0} width={1080} height={1920} fill="#2A2018" />
+      <Toon env="skin" x={240} y={460} s={1.7} o="critic" dur={2} face={{ eyes: "shock", brows: "up", mouth: "o", stache: true, sweat: true }} pose={mix(crouch(key([[1.35, 0], [1.7, 0.2]], t)), { lean: key([[1.35, 0], [1.7, -10]], t), r: DOWN, l: DOWN })} />
+      <Boom x={230} y={120} text="КАК?!" s={pop(t, 1.45, 1)} rot={6} /></frame> : null] },
   // 31.03 the crowd cheers
   { name: "S13", at: A.S13, scene: "hall", blur: 5, p: C.S13, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => [OTIS(C.S13(t)), ...crowd(C.S13(t), () => ({ eyes: "happy", brows: "up", mouth: "grin" }), 5, 3.4, true, -1.6, 0.8)],
+    mid: (t) => [OTIS(C.S13(t), {}, t), ...crowd(C.S13(t), () => ({ eyes: "happy", brows: "up", mouth: "grin" }), 5, 3.4, false, -1.6, 0.8, t, "cheer")],
     top: (t) => [<Boom x={230} y={260} text="УРА!" s={pop(t, 0.05, 1)} rot={-6} />] },
   // 31.89 three years later — the first passenger lift
   { name: "S14", at: A.S14, scene: "city", p: C.S14, enter: "fade", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
@@ -146,6 +157,6 @@ export const SHOTS = [
     top: (t) => [<Door x={190} y={400} s={key([[0, 0.9], [2.5, 0.96]], t)} open={key([[1.2, 0], [2.4, 0.6]], t)} />] },
   // 37.2 loop: back to the very first frame (Otis on the platform at the start of the rise) so the replay joins seamlessly
   { name: "S16", at: A.S16, scene: "hall", blur: 7, capY: 1660, p: () => C.S1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: () => [OTIS(C.S1(0), { face: { eyes: "smug", brows: "up", mouth: "smirk", stache: true }, arms: { r: ["down"] } })] },
+    mid: () => [OTIS(C.S1(0), { face: { eyes: "smug", brows: "up", mouth: "smirk", stache: true }, pose: mix(idle(0, 2), { lean: 0, r: armSeq(0, [[0, "hip"], [1.2, "wave"]]), l: HIPS }) }, 0)] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
