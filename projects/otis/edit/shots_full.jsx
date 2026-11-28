@@ -147,7 +147,7 @@ export const SHOTS = [
   // 37.17 bow, «реальная история», share call
   { name: "S16", at: A.S16, scene: "hall", capY: 1660, blur: 7, p: C.S16, enter: "fade", cam: (t) => ({ s: key([[0, 1.0], [3.1, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => [OTIS(C.S16(t), { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true, blinks: [0.7] }, arms: { r: ["down", "point", 1.3] } })],
-    top: (t) => [<Label x={130} y={1600} w={820} size={60} text="РЕАЛЬНАЯ ИСТОРИЯ" bg="#FFE45C" s={pop(t, 0.1, 1.15)} rot={-3} />,
+    top: (t) => [<Label x={130} y={230} w={820} size={60} text="РЕАЛЬНАЯ ИСТОРИЯ" bg="#FFE45C" s={pop(t, 0.1, 1.1)} rot={-3} />,
       t > 1.23 ? <frame x={190} y={170} width={700} height={300} layout="none" origin="center" animate={S(pop(t, 1.23, 3) * (1 + 0.04 * Math.sin(t * 9)), -4)}>
         <rect x={12} y={16} width={680} height={270} radius={40} fill="#1E1418" />
         <rect x={0} y={0} width={680} height={270} radius={40} fill="#4C9AE8" strokeColor={INK} strokeWidth={9} />
