@@ -52,6 +52,20 @@ function tower(root, M) {
   const stub = mesh(car, new THREE.CylinderGeometry(0.035, 0.035, 0.7, 10), M.rope, 0.08, 2.95, -0.3); stub.rotation.z = 0.5;
   const crate = new THREE.Group(); car.add(crate);
   mesh(crate, new THREE.BoxGeometry(1.2, 1.0, 1.0), M.crate, 0, 0.66, 0); mesh(crate, new THREE.BoxGeometry(1.25, 0.08, 1.05), M.frame, 0, 0.66, 0);
+  // details on the car: front/side railing with balusters, iron corner plates, rivets on the crossbar
+  for (let i = 0; i <= 12; i++) mesh(car, new THREE.CylinderGeometry(0.018, 0.018, 0.9, 6), M.frame, -RX + 0.35 + i * (2 * RX - 0.7) / 12, 0.6, 0.8, false);
+  for (const sx of [-1, 1]) for (let i = 0; i <= 6; i++) mesh(car, new THREE.CylinderGeometry(0.018, 0.018, 0.9, 6), M.frame, sx * (RX - 0.32), 0.6, -0.75 + i * 0.26, false);
+  for (const sx of [-1, 1]) for (const sz of [-0.8, 0.8]) mesh(car, new THREE.BoxGeometry(0.22, 0.2, 0.04), M.iron, sx * (RX - 0.45), 0.2, sz, false);
+  for (let i = 0; i < 10; i++) mesh(car, new THREE.SphereGeometry(0.022, 6, 4), M.teeth, -RX + 0.45 + i * (2 * RX - 0.9) / 9, 2.55, -0.17, false);
+  // bolts + brackets along the rails
+  const boltG = new THREE.CylinderGeometry(0.03, 0.03, 0.05, 6), bolts = new THREE.InstancedMesh(boltG, M.teeth, 2 * 70); let bk = 0; const bm = new THREE.Matrix4();
+  for (let i = 0; i < 70; i++) for (const sx of [-1, 1]) { bm.makeRotationX(Math.PI / 2); bm.setPosition(sx * RX, 0.3 + i * 0.2, 0.16); bolts.setMatrixAt(bk++, bm); }
+  g.add(bolts);
+  for (let k = 1; k < 7; k++) for (const sx of [-1, 1]) mesh(g, new THREE.BoxGeometry(0.5, 0.08, 0.08), M.frame, sx * (RX + 0.1), k * 2, -0.18, false).rotation.z = sx * 0.6;
+  // exhibit banner on the top beam
+  const ban = canvasTex(1024, 160, (c, w, h) => { c.fillStyle = "#5a1a14"; c.fillRect(0, 0, w, h); c.strokeStyle = "#d8b060"; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, h - 16);
+    c.fillStyle = "#f0d890"; c.font = "bold 74px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("E. G. OTIS — SAFETY ELEVATOR", w / 2, h / 2 + 4); });
+  mesh(g, new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshStandardMaterial({ map: ban, roughness: 0.8, side: THREE.DoubleSide }), 0, TOP + 0.6, 0.27, false);
   return {
     g, car, rope, stub, spring, pawls, crate, teeth, update(P) {
       const y = P.plat ?? 0; car.position.y = y + (P.shake ? Math.sin(P.time * 70) * P.shake * 0.05 : 0); car.position.x = P.shake ? Math.sin(P.time * 53) * P.shake * 0.04 : 0;
@@ -107,6 +121,43 @@ function buildHall() {
   mesh(scene, new THREE.BoxGeometry(1.5, 0.12, 1.5), M.deck, 2.75, 10.0, 0.4);
   for (const [dx, dz] of [[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]]) mesh(scene, new THREE.BoxGeometry(0.1, 10, 0.1), M.rail, 2.75 + dx, 5.0, 0.4 + dz);
   for (let k = 1; k < 5; k++) mesh(scene, new THREE.BoxGeometry(1.4, 0.06, 0.06), M.rail, 2.75, k * 2, 1.05, false);
+  // red carpet ring + velvet rope barrier around the tower
+  const carpet = mesh(scene, new THREE.RingGeometry(2.4, 4.2, 64), new THREE.MeshStandardMaterial({ color: 0x7a1c1c, roughness: 0.95 }), 0, 0.01, 0, false); carpet.rotation.x = -Math.PI / 2;
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a14a, metalness: 1, roughness: 0.3 }), velvet = new THREE.MeshStandardMaterial({ color: 0x9a1f2a, roughness: 0.8 });
+  const NP = 14; for (let i = 0; i < NP; i++) { const a0 = i / NP * Math.PI * 2, a1 = (i + 1) / NP * Math.PI * 2, r = 4.0;
+    mesh(scene, new THREE.CylinderGeometry(0.04, 0.09, 1.0, 12), brass, Math.cos(a0) * r, 0.5, Math.sin(a0) * r, false); mesh(scene, new THREE.SphereGeometry(0.07, 12, 8), brass, Math.cos(a0) * r, 1.03, Math.sin(a0) * r, false);
+    const pts = [0, 0.5, 1].map((u) => { const a = a0 + (a1 - a0) * u; return new THREE.Vector3(Math.cos(a) * r, 0.95 - (u === 0.5 ? 0.18 : 0), Math.sin(a) * r); });
+    mesh(scene, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.025, 6), velvet, 0, 0, 0, false); }
+  // steam-engine exhibits with spinning flywheels
+  const flywheels = [];
+  for (const [ax, az, rot] of [[-7.5, -4.5, 0.6], [7.8, -3.8, -0.5], [-8.2, 4.2, 2.5]]) {
+    const e = new THREE.Group(); e.position.set(ax, 0, az); e.rotation.y = rot; scene.add(e);
+    mesh(e, new THREE.BoxGeometry(3.2, 0.5, 1.4), M.frame, 0, 0.25, 0);
+    const boil = mesh(e, new THREE.CylinderGeometry(0.55, 0.55, 2.0, 24), M.iron, -0.6, 1.1, 0); boil.rotation.z = Math.PI / 2;
+    mesh(e, new THREE.CylinderGeometry(0.12, 0.15, 1.4, 12), M.iron, -1.2, 2.2, 0); mesh(e, new THREE.SphereGeometry(0.22, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), brass, -0.3, 1.62, 0);
+    const fw = new THREE.Group(); fw.position.set(1.1, 1.3, 0); e.add(fw); mesh(fw, new THREE.TorusGeometry(0.85, 0.09, 10, 40), M.iron); for (let k = 0; k < 8; k++) { const sp = mesh(fw, new THREE.BoxGeometry(0.06, 1.65, 0.06), M.iron); sp.rotation.z = k / 8 * Math.PI; }
+    mesh(e, new THREE.BoxGeometry(0.2, 1.1, 0.2), M.frame, 1.1, 0.75, -0.25); mesh(e, new THREE.BoxGeometry(1.2, 0.06, 0.06), M.teeth, 0.45, 1.3, 0.12);
+    flywheels.push(fw); }
+  // crates, barrels, potted palms
+  const crateM = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#9a6a3a"; c.fillRect(0, 0, w, h); c.fillStyle = "#6a4422"; for (let i = 0; i < 4; i++) c.fillRect(0, i * 32, w, 3); c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h); c.strokeStyle = "#6a4422"; c.lineWidth = 8; c.beginPath(); c.moveTo(8, 8); c.lineTo(w - 8, h - 8); c.stroke(); }), roughness: 0.85 });
+  for (const [x, z, sc, ry] of [[-3.4, -2.2, 0.9, 0.3], [-3.0, -3.1, 0.7, 0.9], [-3.3, -2.7, 0.6, 0.1], [5.5, 3.2, 0.8, 0.6], [5.9, 2.3, 0.6, 0.2]]) { const c = mesh(scene, new THREE.BoxGeometry(sc, sc, sc), crateM, x, sc / 2 + (sc < 0.65 ? 0.8 : 0), z); c.rotation.y = ry; }
+  const barrelM = new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.8 });
+  for (const [x, z] of [[3.6, -2.6], [4.1, -2.1], [3.9, -3.2]]) { mesh(scene, new THREE.CylinderGeometry(0.36, 0.36, 0.95, 20), barrelM, x, 0.48, z); for (const y of [0.15, 0.8]) { const hp = mesh(scene, new THREE.TorusGeometry(0.37, 0.025, 6, 24), M.frame, x, y, z, false); hp.rotation.x = Math.PI / 2; } }
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x3f6a34, roughness: 0.7, side: THREE.DoubleSide });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.5, x = Math.cos(a) * 11.5, z = Math.sin(a) * 11.5;
+    mesh(scene, new THREE.CylinderGeometry(0.45, 0.32, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0x8a4a2a, roughness: 0.8 }), x, 0.35, z);
+    mesh(scene, new THREE.CylinderGeometry(0.05, 0.07, 1.6, 8), M.rail, x, 1.4, z);
+    for (let k = 0; k < 8; k++) { const lf = mesh(scene, new THREE.PlaneGeometry(0.35, 1.5), leaf, x, 2.2, z, false); lf.rotation.set(-1.0 + rnd() * 0.3, k / 8 * Math.PI * 2, 0); lf.translateY(0.6); } }
+  // central chandelier under the dome
+  const ch = new THREE.Group(); ch.position.set(0, 21.5, 0); scene.add(ch);
+  mesh(ch, new THREE.TorusGeometry(2.2, 0.06, 8, 48), brass, 0, 0, 0, false).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; mesh(ch, new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe0a8 }), Math.cos(a) * 2.2, 0.15, Math.sin(a) * 2.2, false); }
+  mesh(ch, new THREE.CylinderGeometry(0.02, 0.02, 3, 6), M.frame, 0, 1.5, 0, false);
+  const chl = new THREE.PointLight(0xffc890, 30, 18, 1.6); chl.position.set(0, 20.5, 0); scene.add(chl);
+  // steam puffs from the engines (soft sprites drifting up)
+  const sc2 = document.createElement("canvas"); sc2.width = sc2.height = 128; const sg = sc2.getContext("2d"); const sr = sg.createRadialGradient(64, 64, 0, 64, 64, 64); sr.addColorStop(0, "rgba(235,230,225,0.55)"); sr.addColorStop(1, "rgba(235,230,225,0)"); sg.fillStyle = sr; sg.fillRect(0, 0, 128, 128);
+  const steamTex = new THREE.CanvasTexture(sc2), puffs = [];
+  for (const [ax, az] of [[-7.5, -4.5], [7.8, -3.8], [-8.2, 4.2]]) for (let k = 0; k < 6; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0.6 })); sp.userData = { ax, az, k }; scene.add(sp); puffs.push(sp); }
   const tw = tower(scene, M);
   scene.add(new THREE.HemisphereLight(0xffe2c0, 0x2a1e16, 0.28));
   // hanging gas lamps: warm pools of light + glowing bulbs (bloom picks them up)
@@ -122,7 +173,9 @@ function buildHall() {
   const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ size: 0.025, map: new THREE.CanvasTexture(dc), transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust);
   const sun = new THREE.DirectionalLight(0xffd8a8, 5.0); sun.position.set(6, 26, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 16, bottom: -6, near: 1, far: 60 }); sun.shadow.bias = -0.0004; scene.add(sun);
-  return { scene, update: (P) => { tw.update(P); dust.rotation.y = (P.time || 0) * 0.02; dust.position.y = -((P.time || 0) * 0.05 % 1); } };
+  return { scene, update: (P) => { tw.update(P); const T = P.time || 0; dust.rotation.y = T * 0.02; dust.position.y = -(T * 0.05 % 1);
+    for (const fw of flywheels) fw.rotation.z = -T * 2.4;
+    for (const sp of puffs) { const { ax, az, k } = sp.userData, u = (T * 0.35 + k / 6) % 1; sp.position.set(ax - 1.2 + Math.sin(u * 6 + k) * 0.3, 2.9 + u * 4, az); const sc = 0.6 + u * 2.4; sp.scale.set(sc, sc, 1); sp.material.opacity = 0.55 * (1 - u); } } };
 }
 
 // ---------------- blueprint: x-ray of the same tower ----------------
