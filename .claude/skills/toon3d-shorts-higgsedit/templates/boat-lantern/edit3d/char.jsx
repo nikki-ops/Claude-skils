@@ -133,7 +133,8 @@ export const ARM = {
 };
 const mirrorArm = (a) => a.map(([x, y]) => [600 - x, y]);
 const armD = (a) => `M${a[0][0]} ${a[0][1]} C${a[1][0]} ${a[1][1]} ${a[2][0]} ${a[2][1]} ${a[3][0]} ${a[3][1]}`;
-function Arm({ side, from, to, at, dur }) {
+function Arm({ side, from, to, at, dur, pts }) {
+  if (pts) { const A = side === "r" ? mirrorArm(pts) : pts; return P(armD(A), { stroke: { width: 22, color: LIMB, cap: "round" } }); }
   let A = ARM[from], B = ARM[to || from];
   if (side === "r") { A = mirrorArm(A); B = mirrorArm(B); }
   const anim = to && to !== from ? [{ property: "morphProgress", keyframes: [{ at: 0, value: 0, easing: "hold" }, { at: Math.max(0.01, at), value: 0, easing: [0.3, 1.4, 0.5, 1] }, { at: Math.min(dur - 0.01, at + 0.33), value: 1 }] }] : [];
@@ -150,10 +151,11 @@ export const OUTFIT = {
 };
 // props: x,y (top-left of the 600x1000 box in scene px), s scale, o outfit key, dur, face (or faces [{at,...}]),
 // arms {l:[from,to,at], r:[...]}, sit, laugh (bool: shake + hat pop), hold (extra nodes in local px, drawn in front)
-export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, faces, arms = {}, sit = false, laugh = false, hold = [], flip = false, anim = [] }) {
+export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, faces, arms = {}, sit = false, laugh = false, hold = [], flip = false, anim = [], pose = null }) {
   const O0 = OUTFIT[o]; const O = env === "in" ? { ...O0, body: O0.bodyIn || O0.body, shade: O0.shadeIn || O0.shade } : O0;
   const fs = faces || [{ at: 0, ...face }];
-  const legs = sit
+  const legD = (p) => `M${p[0][0]} ${p[0][1]} C${p[1][0]} ${p[1][1]} ${p[2][0]} ${p[2][1]} ${p[3][0]} ${p[3][1]}`;
+  const legs = pose && pose.legL ? [P(legD(pose.legL), { stroke: { width: 22, color: LIMB, cap: "round" } }), P(legD(pose.legR), { stroke: { width: 22, color: LIMB, cap: "round" } })] : sit
     ? [P("M250 690 C240 760 170 780 150 790 C140 860 150 930 160 985", { stroke: { width: 22, color: LIMB, cap: "round" } }), P("M350 690 C340 760 290 780 270 790 C262 860 268 930 276 985", { stroke: { width: 22, color: LIMB, cap: "round" } })]
     : [P("M255 690 C252 780 246 880 240 985", { stroke: { width: 22, color: LIMB, cap: "round" } }), P("M345 690 C348 780 354 880 360 985", { stroke: { width: 22, color: LIMB, cap: "round" } })];
   const body = [
@@ -195,13 +197,14 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
     </frame>
   ) : null;
   const arml = arms.l || ["down"], armr = arms.r || ["down"];
-  const armFront = [Arm({ side: "l", from: arml[0], to: arml[1], at: arml[2] || 0, dur }), Arm({ side: "r", from: armr[0], to: armr[1], at: armr[2] || 0, dur })];
+  const armFront = [Arm({ side: "l", from: arml[0], to: arml[1], at: arml[2] || 0, dur, pts: pose && pose.l }), Arm({ side: "r", from: armr[0], to: armr[1], at: armr[2] || 0, dur, pts: pose && pose.r })];
+  const lean = pose ? [{ property: "rotation", from: pose.lean || 0, to: pose.lean || 0, at: 0, duration: 0.02 }, { property: "offsetY", from: pose.bob || 0, to: pose.bob || 0, at: 0, duration: 0.02 }] : [];
   const shake = laugh && dur > 0.5 ? [{ property: "offsetY", keyframes: [{ at: 0, value: 0 }, { at: 0.08, value: -10 }, { at: 0.16, value: 0 }], repeat: Math.max(2, Math.floor((dur - 0.02) / 0.16)) }] : [];
   return (
     <frame x={x} y={y} width={600} height={1000} layout="none" origin="center"
       animate={[{ property: "scale", from: flip ? -s : s, to: flip ? -s : s, at: 0, duration: dur }, ...anim]}>
       {legs}
-      <frame x={0} y={0} width={600} height={1000} layout="none" animate={shake}>
+      <frame x={0} y={0} width={600} height={1000} layout="none" origin="center" animate={[...shake, ...lean]}>
         {body}
         {head}
         {bowN}
