@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const B = "/home/user/Claude-skils/projects/pepsi";
-const covers = [{ img: B + "/render/nocap/f0105.png", out: B + "/publish/cover_TT.png", top: "ЧЕК НА $700 000", bot: "ЗА ИСТРЕБИТЕЛЬ", col: "#FF6A7A" }];
+const covers = [{ img: B + "/render/nocap/tt_combo.png", out: B + "/publish/cover_TT.png", top: "ЧЕК НА $700 000", bot: "ЗА ИСТРЕБИТЕЛЬ", col: "#FF6A7A" }];
 const _old = [
   { img: B + "/render/nocap/f0330.png", out: B + "/publish/cover_B.png", top: "ИСТРЕБИТЕЛЬ", bot: "ЗА КРЫШКИ ОТ ПЕПСИ", col: "#FFD34A" },
   { img: B + "/render/nocap/f0150.png", out: B + "/publish/cover_A.png", top: "ЧЕК НА $700 000", bot: "ЗА ИСТРЕБИТЕЛЬ", col: "#FF6A7A" },
