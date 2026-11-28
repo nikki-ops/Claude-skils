@@ -37,6 +37,12 @@ function Paper({ x, y, w, h, s = 1, rot = 0, children }) {
   return <frame x={x} y={y} width={w} height={h} layout="none" origin="center" animate={S(s, rot)}>
     <rect x={12} y={16} width={w} height={h} radius={10} fill="#1E1418" /><rect x={0} y={0} width={w} height={h} radius={10} fill="#FBF6E6" strokeColor={INK} strokeWidth={7} />{children}</frame>;
 }
+const GAVEL = (rot = 0) => [<frame x={330} y={300} width={300} height={400} layout="none" origin="center" animate={S(1, rot)}>
+  {P_("M150 380 L150 120", { stroke: { width: 18, color: "#6A4428", cap: "round" } })}<rect x={70} y={60} width={160} height={80} radius={16} fill="#8A5A30" strokeColor={INK} strokeWidth={8} /></frame>];
+const Bench = () => <frame x={-40} y={1250} width={1160} height={700} layout="none">
+  <rect x={0} y={0} width={1160} height={700} fill="#5A3A22" strokeColor={INK} strokeWidth={10} /><rect x={0} y={0} width={1160} height={60} fill="#3A2414" />
+  {[0, 1, 2, 3].map((i) => <rect x={60 + i * 270} y={110} width={230} height={520} radius={10} fill="none" strokeColor="#3A2414" strokeWidth={10} />)}
+  <path d={circ(580, 360, 110)} x={0} y={0} fill="#B8902F" stroke={{ width: 8, color: INK }} /><path d={circ(580, 360, 70)} x={0} y={0} stroke={{ width: 6, color: "#7A5A1A" }} /></frame>;
 const T_ = (x, y, w, txt, size = 52, col = "#1E1418", align = "left") => <text x={x} y={y} width={w} align={align} fontFamily="Montserrat" fontWeight={800} fontSize={size} color={col}>{txt}</text>;
 function Boom({ x, y, text, s = 1, rot = -8, col = "#FFD34A", size = 110, w = 620 }) {
   if (s <= 0.01) return null;
@@ -60,7 +66,7 @@ const AdBar = ({ pts, s = 1 }) => <frame x={40} y={1500} width={1000} height={20
   <rect x={10} y={14} width={1000} height={190} radius={24} fill="#1E1418" /><rect x={0} y={0} width={1000} height={190} radius={24} fill="#1D4FB8" strokeColor={INK} strokeWidth={8} />
   {T_(0, 22, 1000, "ИСТРЕБИТЕЛЬ", 54, "#FFFFFF", "center")}{T_(0, 92, 1000, pts + " БАЛЛОВ", 66, "#FFE45C", "center")}</frame>;
 
-const A = { P1: 0, P2: 6.10, P3: 8.89, P4: 11.33, P5: 14.31, P6: 18.97, P7: 22.29, P8: 24.32, P9: 27.17, P10: 29.51, P11: 33.91, P12: 34.78, P13: 36.23, P14: 38.42 };
+const A = { P1: 0, P2: 6.10, P3: 8.89, P3b: 10.35, P4: 11.33, P5: 14.31, P6: 18.97, P7: 22.29, P8: 24.32, P9: 27.17, P10: 29.51, P11: 33.91, P12: 34.78, P13: 36.23, P14: 38.42 };
 export const T = 38.6;
 export const CAP_Y = 1330;
 const NIGHT = { tv: 1, day: 0 };
@@ -69,15 +75,16 @@ export const C = {
   P1: (t) => ({ ...NIGHT, cx: key([[0, -0.3], [6.1, -0.1]], t), cy: 1.45, cz: key([[0, 0.7], [6.1, 0.4]], t), tx: 0.7, ty: 1.05, tz: -2.4, fov: 55 }),
   P2: (t) => ({ cx: key([[0, 6], [2.8, 4.5]], t), cy: key([[0, 4.5], [2.8, 3.4]], t), cz: key([[0, 17], [2.8, 15]], t), tx: 0, ty: key([[0, 5.5], [2.8, 2.2]], t), tz: 1, fov: 52, jy: key([[0, 8.5], [2.6, 1.3]], t) }),
   P3: (t) => ({ cx: key([[0, 4.5], [2.4, 3.8]], t), cy: 3.0, cz: key([[0, 12], [2.4, 11]], t), tx: 0.2, ty: 1.9, tz: 1.5, fov: 50, jy: 1.3 }),
+  P3b: (t) => ({ cx: -0.6, cy: 0.9, cz: key([[0, -1.3], [1.0, -1.6]], t), tx: 0.0, ty: 1.55, tz: -3.6, fov: 52 }),
   P4: (t) => ({ ...NIGHT, cx: 0.2, cy: 1.4, cz: 3.0, tx: -0.4, ty: 1.1, tz: -1.5, fov: 60 }),
   P5: (t) => ({ ...NIGHT, cx: 1.0, cy: 1.5, cz: -1.0, tx: 1.3, ty: 0.85, tz: -2.4, fov: 50 }),
   P6: (t) => ({ cx: 7, cy: 5, cz: 9, tx: 0, ty: 2.5, tz: 0, fov: 50 }),
   P7: (t) => ({ tv: 0, day: 1, cx: 0.3, cy: 1.4, cz: 3.4, tx: -0.2, ty: 1.1, tz: -1.5, fov: 62 }),
-  P8: (t) => ({ cx: key([[0, 0.6], [2.8, 0.3]], t), cy: 1.5, cz: key([[0, 3.0], [2.8, 2.6]], t), tx: 0, ty: 1.3, tz: -1.0, fov: 55 }),
-  P9: (t) => ({ cx: key([[0, 0.0], [2.3, 0.6]], t), cy: 1.8, cz: 5.0, tx: 0, ty: 1.4, tz: -1.5, fov: 60 }),
-  P10: (t) => ({ cx: 0.3, cy: 2.4, cz: key([[0, -0.6], [4.4, -1.1]], t), tx: 0, ty: 2.1, tz: -3.6, fov: 48 }),
+  P8: (t) => ({ cx: key([[0, 0.5], [2.8, 0.3]], t), cy: 1.0, cz: key([[0, -0.2], [2.8, -0.6]], t), tx: 0, ty: 1.45, tz: -3.6, fov: 58 }),
+  P9: (t) => ({ cx: key([[0, 0.0], [2.3, 0.5]], t), cy: 1.3, cz: 4.4, tx: 0, ty: 1.4, tz: -1.5, fov: 60 }),
+  P10: (t) => ({ cx: 0.3, cy: 1.6, cz: key([[0, -0.4], [4.4, -0.9]], t), tx: 0, ty: 2.4, tz: -3.6, fov: 50 }),
   P11: (t) => ({ cx: -1.6, cy: 1.3, cz: 1.4, tx: -2.6, ty: 1.3, tz: -0.6, fov: 50 }),
-  P12: (t) => ({ cx: 1.0, cy: 1.4, cz: 1.4, tx: 0.2, ty: 1.4, tz: -1.0, fov: 50 }),
+  P12: (t) => ({ cx: 0.8, cy: 0.9, cz: -1.5, tx: 0.0, ty: 1.55, tz: -3.6, fov: 52 }),
   P13: (t) => ({ cx: key([[0, 4.5], [2.2, 4.0]], t), cy: 3.0, cz: key([[0, 12], [2.2, 11.2]], t), tx: 0.2, ty: 1.9, tz: 1.5, fov: 50, jy: 1.3 }),
 };
 const STUD = (c, X, Z, extra = {}) => <Toon env="skin" {...stand(c, X, 0, Z, 1.6)} o="stud" dur={4} face={{ eyes: "smug", brows: "smug", mouth: "smirk" }} hold={HAIR} {...extra} />;
@@ -85,27 +92,33 @@ const who = (c, o, X, Z, face, extra = {}) => <Toon env="skin" {...stand(c, X, 0
 
 export const SHOTS = [
   // 0.00 hook: caps drop into the envelope with the check; note «Пришлите мне истребитель»
-  { name: "P1", at: A.P1, scene: "room", blur: 4, capY: 1680, p: C.P1, cam: (t) => ({ s: key([[0, 1.0], [6.1, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => [STUD(C.P1(t), 0.0, -1.85, { face: { eyes: "squint", brows: "angry", mouth: "teeth" }, arms: { r: ["fwd"], l: ["down"] } })],
-    top: (t) => { const env = <Paper x={560} y={960} w={440} h={280} rot={-4}>{P_("M0 0 L220 150 L440 0", { stroke: { width: 7, color: INK } })}</Paper>;
+  { name: "P1", at: A.P1, scene: "room", blur: 4, capY: 1680, p: C.P1, cam: (t) => ({ s: key([[0, 1.0], [6.1, 1.06]], t), x: t > 5.25 && t < 5.55 ? Math.sin(t * 80) * 12 : 0, y: 0 }),
+    mid: (t) => [STUD(C.P1(t), 0.0, -1.85, { face: t < 5.2 ? { eyes: "squint", brows: "angry", mouth: "teeth" } : { eyes: "smug", brows: "smug", mouth: "grin" }, arms: { r: ["fwd", "slap", 5.0], l: ["down"] } })],
+    top: (t) => { const env = <Paper x={560} y={960 + (t > 5.25 && t < 5.45 ? 18 : 0)} w={440} h={t > 5.25 ? 250 : 280} rot={-4}>{P_("M0 0 L220 150 L440 0", { stroke: { width: 7, color: INK } })}</Paper>;
       const caps = Array.from({ length: 15 }, (_, i) => { const t0 = 0.15 + i * 0.12, u = cl((t - t0) / 0.45); return t < t0 ? null : capProp(700 + Math.sin(i * 2.3) * 120, lerp(380, 1050, u * u), u < 1 ? 0.9 : 0.6, u * 360 * (i % 2 ? 1 : -1)); });
       return [env, ...caps,
         t > 2.0 ? <Paper x={480} y={key([[2.0, 520], [2.4, 560]], t)} w={560} h={300} s={pop(t, 2.0, 9)} rot={3}>{T_(30, 26, 500, "ЧЕК", 40, "#6A6A7A")}{T_(30, 90, 500, "$ 700 008.50", 64, "#2E9E4E")}{P_("M40 230 C120 200 180 260 260 220", { stroke: { width: 6, color: INK } })}</Paper> : null,
+        <Boom x={520} y={760} text="ХЛОП!" s={pop(t, 5.25, 0.6)} rot={8} />,
         t > 4.0 ? <Paper x={120} y={180} w={840} h={230} s={pop(t, 4.0, 9)} rot={-3}>{T_(20, 40, 800, "«ПРИШЛИТЕ МНЕ", 64, "#1E1418", "center")}{T_(20, 120, 800, "ИСТРЕБИТЕЛЬ»", 74, "#D21E34", "center")}</Paper> : null]; } },
   // 6.10 the ad: a schoolboy lands at school in a jet
   { name: "P2", at: A.P2, scene: "school", enter: "whip", p: C.P2, cam: (t) => ({ s: 1.02, x: Math.sin(t * 31) * 3, y: Math.sin(t * 27) * 3 }),
+    mid: (t) => { const c = C.P2(t); return ["fr1", "fr2", "fr3", "kid"].map((o, i) => <Toon env="skin" {...stand(c, -3.2 + i * 1.3 + key([[0.8, 0], [2.6, 1.2]], t) * (i % 2 ? 1 : -1) * 0.3, 0, key([[0.8, -6.6], [2.6, -4.2]], t) + i * 0.3, 1.4)} o={o} dur={3} face={{ eyes: "open", brows: "up", mouth: "o" }} arms={{ r: ["down", "up", 1.0 + i * 0.1] }} anim={[{ property: "offsetY", keyframes: Array.from({ length: 16 }, (_, k) => ({ at: k * 0.17, value: k % 2 ? -16 : 0 })) }]} />); },
     top: (t) => [...TVFrame(), <Boom x={250} y={260} text="ВЖ-Ж-Ж!" s={pop(t, 0.2, 2.6) * 0.8} col="#FFFFFF" rot={-6} />] },
   // 8.89 «Истребитель — семь миллионов баллов»
   { name: "P3", at: A.P3, scene: "school", p: C.P3, cam: (t) => ({ s: key([[0, 1.0], [2.4, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => [<Toon env="skin" {...stand(C.P3(t), 2.2, 0, 4.4, 1.4)} o="kid" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin" }} arms={{ r: ["down", "wave", 0.3] }} />],
+    mid: (t) => { const u = ease(t / 0.7), c = C.P3(t); return [<Toon env="skin" {...stand(c, lerp(0.6, 2.2, u), Math.sin(Math.PI * cl(t / 0.7)) * 1.2 + lerp(1.6, 0, u), lerp(1.8, 4.4, u), 1.4)} o="kid" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin" }} arms={{ r: ["up", "wave", 0.8], l: ["up", "down", 0.8] }} />]; },
     top: (t) => [...TVFrame(), <AdBar pts="7 000 000" s={pop(t, 0.4, 9)} />] },
+  // 10.35 the villain: the boss watches his own ad and smirks (low angle)
+  { name: "P3b", at: A.P3b, scene: "office", blur: 5, capY: 1700, p: C.P3b, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [1.0, 1.06]], t), x: 0, y: 0 }),
+    mid: (t) => [<Toon env="skin" {...stand(C.P3b(t), 0.0, 0, -3.6, 1.7)} o="boss" dur={2} face={{ eyes: "smug", brows: "angry", mouth: "smirk", glasses: true, blinks: [0.6] }} arms={{ r: ["hold"] }} hold={[<frame x={380} y={420} width={120} height={200} layout="none" animate={S(1)}><rect x={0} y={0} width={110} height={190} radius={18} fill="#1D4FB8" strokeColor={INK} strokeWidth={7} /><rect x={0} y={70} width={110} height={40} fill="#E8EDF5" /></frame>]} />],
+    top: (t) => [<Label x={190} y={200} w={700} size={50} text="ГЛАВА КОРПОРАЦИИ" bg="#1D4FB8" fg="#FFFFFF" s={pop(t, 0.15, 3)} rot={-3} />] },
   // 11.33 friends laugh: «Да ты лопнешь раньше»
   { name: "P4", at: A.P4, scene: "room", blur: 3, p: C.P4, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [3, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.P4(t); return [who(c, "fr1", -1.5, -1.3, { eyes: "happy", brows: "up", mouth: "grin" }, { laugh: true }), who(c, "fr2", 0.9, -1.4, { eyes: "squint", brows: "up", mouth: "grin", blush: true }, { laugh: true }),
       STUD(c, -0.3, -0.6, { face: { eyes: "smug", brows: "smug", mouth: "smirk" } }), who(c, "fr3", 1.9, -0.6, { eyes: "open", brows: "up", mouth: "talk", talk: [[0.1, 2.8]] }, { arms: { r: ["down", "point", 0.3] }, hold: [capProp(400, 450, 0.8)] })]; },
     top: (t) => [<Boom x={230} y={160} text="ХА-ХА-ХА" s={pop(t, 0.05, 3)} col="#FFFFFF" rot={-5} size={100} />, <Label x={110} y={360} w={860} size={50} text="«ДА ТЫ ЛОПНЕШЬ РАНЬШЕ»" bg="#FFFFFF" s={pop(t, 1.95, 3) * 0.95} rot={3} />] },
   // 14.31 the small print: buy missing points at 10 cents
-  { name: "P5", at: A.P5, scene: "room", blur: 10, p: C.P5, cam: (t) => ({ s: key([[0, 1.0], [4.6, 1.05]], t), x: 0, y: 0 }),
+  { name: "P5", at: A.P5, scene: "room", blur: 10, p: C.P5, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [4.6, 1.05]], t), x: 0, y: 0 }),
     top: (t) => { const hl = cl((t - 2.2) / 0.8); return [<Paper x={70} y={260} w={940} h={1140} rot={-2}>
       {T_(0, 40, 940, "ПРАВИЛА АКЦИИ", 60, "#1E1418", "center")}
       {[0, 1, 2, 3, 4].map((i) => <rect x={60} y={170 + i * 70} width={800 - (i % 2) * 160} height={22} radius={11} fill="#CFC8B4" />)}
@@ -125,31 +138,34 @@ export const SHOTS = [
     top: (t) => [<Paper x={key([[1.2, 380], [1.9, 1300]], t)} y={key([[1.2, 700], [1.9, 120]], t)} w={300} h={190} rot={key([[1.2, -5], [1.9, 40]], t)}>{P_("M0 0 L150 100 L300 0", { stroke: { width: 6, color: INK } })}</Paper>,
       <Boom x={230} y={250} text="ОТПРАВЛЕНО!" s={pop(t, 1.3, 2)} col="#8FD06A" rot={-6} size={90} />] },
   // 24.32 corporation laughs, sends coupons
-  { name: "P8", at: A.P8, scene: "office", blur: 3, p: C.P8, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.8, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => { const c = C.P8(t); return [who(c, "exec", -1.0, -1.6, { eyes: "happy", brows: "up", mouth: "grin", glasses: true }, { laugh: true }), who(c, "exec", 1.2, -1.8, { eyes: "squint", brows: "up", mouth: "grin" }, { laugh: true }),
-      who(c, "boss", 0.1, -0.6, { eyes: "happy", brows: "angry", mouth: "grin", glasses: true }, { laugh: t < 1.6, arms: { r: ["hold"] }, hold: [<rect x={360} y={480} width={220} height={120} radius={8} fill="#FBF6E6" strokeColor={INK} strokeWidth={6} />] })]; },
-    top: (t) => [<Boom x={230} y={200} text="ХА-ХА!" s={pop(t, 0.05, 1.6)} col="#FFFFFF" rot={6} />,
-      ...[0, 1, 2, 3].map((i) => t > 1.7 + i * 0.15 ? <Paper x={180 + i * 170} y={key([[1.7 + i * 0.15, 1500], [2.4 + i * 0.15, 420 + i * 60]], t)} w={260} h={140} rot={-12 + i * 9}>{T_(0, 22, 260, "КУПОН", 40, "#1D4FB8", "center")}{T_(0, 76, 260, "газировка", 30, "#6A6A7A", "center")}</Paper> : null)] },
+  { name: "P8", at: A.P8, scene: "office", blur: 3, p: C.P8, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.8, 1.06]], t), x: t > 1.0 && t < 1.3 ? Math.sin(t * 80) * 10 : 0, y: 0 }),
+    mid: (t) => { const c = C.P8(t); return [who(c, "exec", -0.75, -4.2, { eyes: "happy", brows: "up", mouth: "grin", glasses: true }, { laugh: true }), who(c, "exec", 0.8, -4.3, { eyes: "squint", brows: "up", mouth: "grin" }, { laugh: true }),
+      who(c, "boss", 0.0, -3.6, { eyes: "happy", brows: "angry", mouth: "grin", glasses: true }, { laugh: t < 1.0, arms: { r: ["hold", "up", 1.0], l: ["hold", "up", 1.0] } })]; },
+    top: (t) => { const u = cl((t - 1.0) / 0.6); return [<Boom x={230} y={200} text="ХА-ХА!" s={pop(t, 0.05, 1.0)} col="#FFFFFF" rot={6} />,
+      t < 1.0 ? <Paper x={400} y={1380} w={300} h={170} rot={-4}>{T_(0, 50, 300, "$700 000", 44, "#2E9E4E", "center")}</Paper> :
+        [<Paper x={400 - u * 300} y={1380 - u * 200 + u * u * 500} w={150} h={170} rot={-4 - u * 60}>{T_(0, 50, 150, "$700", 40, "#2E9E4E", "center")}</Paper>,
+         <Paper x={550 + u * 300} y={1380 - u * 240 + u * u * 520} w={150} h={170} rot={-4 + u * 70}>{T_(0, 50, 150, "000", 40, "#2E9E4E", "center")}</Paper>],
+      <Boom x={250} y={620} text="ТР-Р-РЫК!" s={pop(t, 1.0, 0.7)} rot={-6} size={90} />,
+      ...[0, 1, 2, 3].map((i) => t > 1.7 + i * 0.15 ? <Paper x={40 + i * 250} y={key([[1.7 + i * 0.15, 1900], [2.4 + i * 0.15, 1380 + (i % 2) * 140]], t)} w={260} h={140} rot={-12 + i * 9}>{T_(0, 22, 260, "КУПОН", 40, "#1D4FB8", "center")}{T_(0, 76, 260, "газировка", 30, "#6A6A7A", "center")}</Paper> : null)]; } },
   // 27.17 he hires a lawyer — and Pepsi sues first
   { name: "P9", at: A.P9, scene: "court", blur: 2, p: C.P9, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.3, 1.05]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.P9(t); return [STUD(c, -1.1, 0.4, { face: { eyes: "open", brows: "angry", mouth: "flat" } }), who(c, "lawyer", -0.3, 0.2, { eyes: "smug", brows: "smug", mouth: "smirk", glasses: true }, { hold: [<rect x={380} y={560} width={160} height={120} radius={10} fill="#5A3A22" strokeColor={INK} strokeWidth={6} />] }),
       who(c, "boss", 1.1, 0.2, { eyes: "smug", brows: "angry", mouth: "smirk", glasses: true }, { flip: true, arms: { r: ["down", "point", 1.0] } })]; },
-    top: (t) => [<Label x={150} y={180} w={780} size={50} text="АДВОКАТ" bg="#FFFFFF" s={t < 1.03 ? pop(t, 0.1, 9) : 0} rot={-3} />,
-      <Paper x={300} y={key([[1.03, 1400], [1.3, 260]], t)} w={480} h={300} s={t > 1.03 ? 1 : 0} rot={4}>{T_(0, 40, 480, "ИСК", 90, "#D21E34", "center")}{T_(0, 170, 480, "ПЕПСИ — ПЕРВОЙ", 40, "#1E1418", "center")}</Paper>] },
+    top: (t) => [<Paper x={key([[1.03, 700], [1.35, 300]], t)} y={key([[1.03, 900], [1.35, 260]], t)} w={480} h={300} s={t > 1.03 ? key([[1.03, 0.3], [1.35, 1]], t) : 0} rot={key([[1.03, 40], [1.35, 4]], t)}>{T_(0, 40, 480, "ИСК", 90, "#D21E34", "center")}{T_(0, 170, 480, "ПЕПСИ — ПЕРВОЙ", 40, "#1E1418", "center")}</Paper>] },
   // 29.51 the judge: «Ни один разумный человек не поверил бы…»
-  { name: "P10", at: A.P10, scene: "court", blur: 6, capY: 1680, p: C.P10, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: t > 4.15 && t < 4.35 ? Math.sin(t * 90) * 8 : 0 }),
-    mid: (t) => [<Toon env="skin" {...stand(C.P10(t), 0, 0.9, -3.5, 1.7)} o="judge" dur={5} face={{ eyes: "smug", brows: "angry", mouth: "talk", talk: [[0.4, 4.0]], glasses: true }} hold={ROBE} arms={{ r: ["down", "lift", 4.0] }} />],
-    top: (t) => [<Boom x={230} y={300} text="БАХ!" s={pop(t, 4.15, 0.6)} rot={-8} />] },
+  { name: "P10", at: A.P10, scene: "court", blur: 6, capY: 1130, p: C.P10, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: t > 4.15 && t < 4.35 ? Math.sin(t * 90) * 8 : 0 }),
+    mid: (t) => [<Toon env="skin" {...stand(C.P10(t), 0, 0.9, -3.5, 1.7)} o="judge" dur={5} face={{ eyes: "smug", brows: "angry", mouth: "talk", talk: [[0.4, 4.0]], glasses: true }} hold={[...ROBE, ...GAVEL(key([[0, 0], [3.8, -50], [4.15, 30]], t))]} arms={{ r: ["up"] }} />],
+    top: (t) => [<Bench />, <Boom x={230} y={300} text="БАХ!" s={pop(t, 4.15, 0.6)} rot={-8} />] },
   // 33.91 the student lost
   { name: "P11", at: A.P11, scene: "court", blur: 6, capY: 1680, p: C.P11, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
     mid: (t) => [STUD(C.P11(t), -2.6, -0.4, { face: { eyes: "open", brows: "sad", mouth: "o", sweat: true } })],
     top: (t) => [<Label x={230} y={260} w={620} size={66} text="ПРОИГРАЛ" bg="#D21E34" fg="#FFFFFF" s={pop(t, 0.1, 2)} rot={-5} />] },
   // 34.78 but Pepsi quietly reworks the ad
   { name: "P12", at: A.P12, scene: "office", blur: 5, capY: 1680, p: C.P12, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [1.45, 1.05]], t), x: 0, y: 0 }),
-    mid: (t) => [<Toon env="skin" {...stand(C.P12(t), 0.2, 0, -1.0, 1.65)} o="boss" dur={2} face={{ eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, blinks: [0.8] }} arms={{ r: ["down", "point", 0.3] }} />],
+    mid: (t) => [<Toon env="skin" {...stand(C.P12(t), 0.0, 0, -3.6, 1.65)} o="boss" dur={2} face={{ eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, blinks: [0.8] }} arms={{ r: ["down", "point", 0.3] }} />],
     top: (t) => [<Paper x={560} y={500} w={440} h={300} rot={5}>{T_(0, 40, 440, "РЕКЛАМА v2", 40, "#1D4FB8", "center")}{T_(0, 130, 440, "7 000 000", 60, "#6A6A7A", "center")}{P_("M60 175 L380 165", { stroke: { width: 12, color: "#D21E34", cap: "round" }, opacity: t > 0.6 ? 1 : 0 })}</Paper>] },
   // 36.23 the new ad: 700 000 000 points
-  { name: "P13", at: A.P13, scene: "school", p: C.P13, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.05]], t), x: 0, y: 0 }),
+  { name: "P13", at: A.P13, scene: "school", p: C.P13, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.05]], t), x: 0, y: 0 }),
     mid: (t) => [<Toon env="skin" {...stand(C.P13(t), 2.2, 0, 4.4, 1.4)} o="kid" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin" }} arms={{ r: ["down", "wave", 0.3] }} />],
     top: (t) => [...TVFrame(), <AdBar pts={t < 1.0 ? "7 000 000" : "700 000 000"} s={1 + 0.06 * pop(t, 1.0, 0.25)} />] },
   // 38.42 loop back to frame 0
