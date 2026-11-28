@@ -80,7 +80,7 @@ export const C = {
   P3b: (t) => ({ cx: -0.6, cy: 0.9, cz: key([[0, -1.3], [1.0, -1.6]], t), tx: 0.0, ty: 1.55, tz: -3.6, fov: 52 }),
   P4: (t) => ({ ...NIGHT, cx: 0.2, cy: 1.4, cz: 3.0, tx: -0.4, ty: 1.1, tz: -1.5, fov: 60 }),
   P5: (t) => ({ ...NIGHT, cx: 1.0, cy: 1.5, cz: -1.0, tx: 1.3, ty: 0.85, tz: -2.4, fov: 50 }),
-  P6: (t) => ({ cx: 7, cy: 5, cz: 9, tx: 0, ty: 2.5, tz: 0, fov: 50 }),
+  P6: (t) => ({ ...NIGHT, cx: key([[0, -0.1], [3.3, 0.1]], t), cy: 1.35, cz: key([[0, 0.3], [3.3, 0.0]], t), tx: 0.6, ty: 1.15, tz: -2.4, fov: 55 }),
   P7: (t) => ({ tv: 0, day: 1, cx: 0.3, cy: 1.4, cz: 3.4, tx: -0.2, ty: 1.1, tz: -1.5, fov: 62 }),
   P8: (t) => ({ cx: key([[0, 0.5], [2.8, 0.3]], t), cy: 1.0, cz: key([[0, -0.2], [2.8, -0.6]], t), tx: 0, ty: 1.45, tz: -3.6, fov: 58 }),
   P9: (t) => ({ cx: key([[0, 0.0], [2.3, 0.5]], t), cy: 1.3, cz: 4.4, tx: 0, ty: 1.4, tz: -1.5, fov: 60 }),
@@ -132,10 +132,17 @@ export const SHOTS = [
       {[0, 1, 2].map((i) => <rect x={60} y={880 + i * 70} width={700 - i * 140} height={22} radius={11} fill="#CFC8B4" />)}</Paper>,
       P_(`M${lerp(200, 900, hl)} ${830} l60 -40 l30 70 Z`, { fill: "#F2C14E", stroke: { width: 6, color: INK } })]; } },
   // 18.97 blueprint arithmetic: real jet 30 000 000 $, for him 700 000 $
-  { name: "P6", at: A.P6, scene: "blue", p: C.P6, enter: "whip", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    top: (t) => [<Label x={130} y={200} w={820} size={58} text="ИСТРЕБИТЕЛЬ: $30 000 000" bg="#0B2440" fg="#9FE4FF" s={pop(t, 0.1, 9)} />,
-      P_("M150 255 L930 255", { stroke: { width: 14, color: "#FF5A4A", cap: "round" }, opacity: t > 1.9 ? 1 : 0 }),
-      <Label x={90} y={1430} w={900} size={52} text="7 000 000 × 10¢ = $700 000" bg="#FFE45C" s={pop(t, 2.0, 9)} rot={-2} />] },
+  { name: "P6", at: A.P6, scene: "room", blur: 5, capY: 1700, p: C.P6, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [3.3, 1.07]], t), x: t > 1.9 && t < 2.1 ? Math.sin(t * 80) * 8 : 0, y: 0 }),
+    mid: (t) => [STUD(C.P6(t), 0.45, -1.85, { face: t < 1.9 ? { eyes: "squint", brows: "angry", mouth: "teeth" } : { eyes: "smug", brows: "smug", mouth: "grin", blinks: [2.8] },
+      pose: mix(idle(t, 3), { lean: t < 1.9 ? 8 + Math.sin(t * 30) * 2 : 0, r: t < 1.9 ? armLoop(t, [[0, "fwd"], [0.07, "hold"], [0.14, "fwd"]]) : [[212, 440], [120, 520], [120, 600], [190, 610]], l: t < 1.9 ? armLoop(t + 0.05, [[0, "hold"], [0.09, "fwd"], [0.18, "hold"]]) : [[212, 440], [120, 520], [120, 600], [190, 610]] }),
+      hold: [...HAIR, <frame x={330} y={330} width={220} height={300} layout="none" origin="center" animate={S(1, -8)}>
+        <rect x={0} y={0} width={200} height={280} radius={18} fill="#3A3A44" strokeColor={INK} strokeWidth={8} /><rect x={20} y={20} width={160} height={60} radius={6} fill="#B8E8B0" />
+        {Array.from({ length: 12 }, (_, i) => <rect x={22 + (i % 3) * 54} y={100 + Math.floor(i / 3) * 44} width={44} height={34} radius={6} fill={i === 11 ? "#F28C3A" : "#E8E4DC"} />)}</frame>] }, t)],
+    top: (t) => { const digits = ["7", "0", "×", "1", "0", "¢", "=", "$"]; return [
+      ...digits.map((d, i) => { const t0 = 0.1 + i * 0.2, u = cl((t - t0) / 0.7); return t < t0 || u >= 1 ? null : <Boom x={420 + Math.sin(i * 2.1) * 260} y={900 - u * 520} text={d} s={0.55 * (1 - u * 0.3)} col="#B8E8B0" rot={(i % 2 ? 1 : -1) * 15} size={110} w={200} />; }),
+      <Label x={150} y={180} w={780} size={74} text="$30 000 000" bg="#FFFFFF" fg="#1E1418" s={pop(t, 0.1, 9)} rot={-3} />,
+      P_("M190 260 L900 230", { stroke: { width: 18, color: "#D21E34", cap: "round" }, opacity: t > 1.9 ? 1 : 0 }),
+      <Label x={250} y={360} w={580} size={88} text="$700 000" bg="#FFE45C" fg="#2E9E4E" s={pop(t, 2.0, 9) * (1 + 0.05 * Math.sin(t * 10))} rot={4} />]; } },
   // 22.29 five investors, envelope sent
   { name: "P7", at: A.P7, scene: "room", blur: 3, p: C.P7, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2, 1.05]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.P7(t); return [...[-2.0, -1.0, 0.9, 1.8, 2.6].map((x, i) => who(c, "inv", x, -1.6 + (i % 2) * 0.4, { eyes: "smug", brows: "up", mouth: "smirk", glasses: i % 2 === 0 }, {}, t + i * 0.37)),
@@ -160,7 +167,9 @@ export const SHOTS = [
   // 29.51 the judge: «Ни один разумный человек не поверил бы…»
   { name: "P10", at: A.P10, scene: "court", blur: 6, capY: 1720, p: C.P10, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: t > 4.15 && t < 4.35 ? Math.sin(t * 90) * 8 : 0 }),
     mid: (t) => [<Toon env="skin" {...stand(C.P10(t), 0, 1.35, -3.5, 1.7)} o="judge" dur={5} face={{ eyes: "smug", brows: "angry", mouth: "talk", talk: [[0.4, 4.0]], glasses: true }} hold={[...ROBE, ...GAVEL(key([[0, 0], [3.8, -50], [4.15, 30]], t))]} pose={mix(idle(t, 7), { lean: key([[3.8, -4], [4.15, 8], [4.5, 0]], t), r: armSeq(t, [[0, "fwd"], [3.6, "fwd"], [3.9, "up"], [4.15, "slap"]]), l: gesture(t, 2, ["down", "point", "fwd", "hip"]) })} />],
-    top: (t) => [<Bench />, <Boom x={230} y={300} text="БАХ!" s={pop(t, 4.15, 0.6)} rot={-8} />] },
+    top: (t) => [<Bench />, <Boom x={230} y={300} text="БАХ!" s={pop(t, 4.15, 0.6)} rot={-8} />,
+      t > 2.1 && t < 3.1 ? <frame x={0} y={0} width={1080} height={1920} layout="none"><rect x={0} y={0} width={1080} height={1920} fill="#2A1C12" />
+        <Toon env="skin" x={240} y={480} s={1.65} o="stud" dur={2} face={{ eyes: "open", brows: "up", mouth: "talk", talk: [[2.1, 3.0]] }} hold={HAIR} pose={mix(idle(t, 1), { lean: -6, r: armLoop(t, [[0, "fwd"], [0.25, "point"], [0.5, "fwd"]]), l: [[212, 440], [120, 520], [120, 600], [190, 610]] })} /></frame> : null] },
   // 33.91 the student lost
   { name: "P11", at: A.P11, scene: "court", blur: 6, capY: 1680, p: C.P11, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
     mid: (t) => [STUD(C.P11(t), -2.6, -0.4, { face: { eyes: "open", brows: "sad", mouth: "o", sweat: true }, pose: mix(crouch(key([[0, 0], [0.5, 0.35]], t)), { lean: key([[0, 0], [0.5, 12]], t), r: [[212, 440], [192, 540], [178, 630], [176, 700]], l: [[212, 440], [192, 540], [178, 630], [176, 700]] }) }, t)],
@@ -172,7 +181,10 @@ export const SHOTS = [
   // 36.23 the new ad: 700 000 000 points
   { name: "P13", at: A.P13, scene: "school", p: C.P13, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.05]], t), x: 0, y: 0 }),
     mid: (t) => [<Toon env="skin" {...stand(C.P13(t), 2.2, 0, 4.4, 1.4)} o="kid" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin" }} pose={mix(idle(t, 2), { r: armLoop(t, [[0, "up"], [0.2, "wave"], [0.4, "up"]]) })} />],
-    top: (t) => [...TVFrame(), <AdBar pts={t < 1.0 ? "7 000 000" : "700 000 000"} s={1 + 0.06 * pop(t, 1.0, 0.25)} />] },
+    top: (t) => [...TVFrame(), <AdBar pts={t < 1.0 ? "7 000 000" : "700 000 000"} s={1 + 0.06 * pop(t, 1.0, 0.25)} />,
+      t > 1.25 && t < 2.0 ? <frame x={0} y={0} width={1080} height={1920} layout="none"><rect x={0} y={0} width={1080} height={1920} fill="#14121A" />
+        <Toon env="skin" x={240} y={470} s={1.7} o="stud" dur={2} face={{ eyes: "shock", brows: "up", mouth: "o", sweat: true }} hold={HAIR} pose={mix(crouch(0.1), { lean: -8, r: ARM_UP, l: ARM_UP })} />
+        <Boom x={230} y={90} text="ЧТО?!" s={pop(t, 1.3, 0.7)} rot={-6} /></frame> : null] },
   // 38.42 loop back to frame 0
   { name: "P14", at: A.P14, scene: "room", blur: 4, capY: 1680, p: () => C.P1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: () => [STUD(C.P1(0), 0.0, -1.85, { face: { eyes: "squint", brows: "angry", mouth: "teeth" }, pose: mix(idle(0, 0), { lean: 6, r: armLoop(0, [[0, "fwd"], [0.06, "hold"], [0.12, "fwd"]]), l: armLoop(0, [[0, "hip"], [1.5, "down"], [3, "hip"]]) }) }, 0)],
