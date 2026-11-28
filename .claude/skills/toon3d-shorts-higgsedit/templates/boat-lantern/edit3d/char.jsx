@@ -179,8 +179,8 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
   ] : [];
   const head = [
     P(HEAD_INK, { fill: "#1E1418" }),
-    P(HEAD_FILL, { fill: env === "out" ? "#DBD1ED" : env === "dusk" ? "#D9B8D8" : "#CFCDEA" }),
-    P(HEAD_LIT, { fill: env === "out" ? "#FCFAF8" : env === "dusk" ? "#FFE6DA" : "#E8EEF6", effects: [{ kind: "blur", params: { px: 14 } }] }),
+    P(HEAD_FILL, { fill: env === "skin" ? "#C8946A" : env === "out" ? "#DBD1ED" : env === "dusk" ? "#D9B8D8" : "#CFCDEA" }),
+    P(HEAD_LIT, { fill: env === "skin" ? "#F2CFA6" : env === "out" ? "#FCFAF8" : env === "dusk" ? "#FFE6DA" : "#E8EEF6", effects: [{ kind: "blur", params: { px: 14 } }] }),
   ];
   const faceNodes = fs.map((e, i) => (
     <frame x={0} y={0} width={600} height={1000} layout="none" animate={win(i === 0 ? null : e.at, fs[i + 1] ? fs[i + 1].at : null, dur).length && i > 0 ? win(e.at, fs[i + 1] ? fs[i + 1].at : null, dur) : (fs[i + 1] ? win(0, fs[i + 1].at, dur) : [])}>

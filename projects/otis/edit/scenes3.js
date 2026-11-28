@@ -3,6 +3,10 @@
 //    shake, crate (1 = old hoist with a crate, no catches), hl (blueprint highlight: 1 teeth, 2 spring, 3 pawls), dusk (city 0..1)
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 let renderer, pmrem, envTex;
 const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -64,8 +68,8 @@ function tower(root, M) {
 
 // ---------------- hall: iron-and-glass exhibition palace ----------------
 function buildHall() {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xa9b6c6); scene.fog = new THREE.Fog(0xb7c0cc, 16, 60);
-  scene.environment = envTex; scene.environmentIntensity = 0.4;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a221c); scene.fog = new THREE.Fog(0x31281f, 9, 42);
+  scene.environment = envTex; scene.environmentIntensity = 0.22;
   const planks = canvasTex(512, 512, (g, w, h) => { for (let i = 0; i < 16; i++) { const v = 0.8 + rnd() * 0.3; g.fillStyle = `rgb(${150 * v | 0},${104 * v | 0},${64 * v | 0})`; g.fillRect(0, i * 32, w, 32); g.fillStyle = "rgba(40,24,12,0.5)"; g.fillRect(0, i * 32, w, 2); for (let j = 0; j < 3; j++) g.fillRect(rnd() * w, i * 32, 2, 32); } speck(g, w, h, 0.15, 6000); }, [10, 10]);
   const cloth = (c1, c2) => canvasTex(64, 64, (g) => { g.fillStyle = c1; g.fillRect(0, 0, 64, 64); g.fillStyle = c2; for (let i = 0; i < 4; i++) g.fillRect(i * 16, 0, 8, 64); }, [2, 2]);
   const M = {
@@ -75,7 +79,7 @@ function buildHall() {
     pawl: new THREE.MeshStandardMaterial({ color: 0x6a6e76, metalness: 0.9, roughness: 0.35 }), rope: new THREE.MeshStandardMaterial({ color: 0xb79a6a, roughness: 0.9 }),
     crate: new THREE.MeshStandardMaterial({ color: 0xb08250, roughness: 0.8 }),
     floor: new THREE.MeshStandardMaterial({ map: planks, roughness: 0.8 }), col: new THREE.MeshStandardMaterial({ color: 0x5f7a86, metalness: 0.5, roughness: 0.5 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0xd8e6f2, emissive: 0xc8dcf0, emissiveIntensity: 0.6, transparent: true, opacity: 0.55, roughness: 0.1, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xd8e6f2, emissive: 0xdfe6ea, emissiveIntensity: 0.35, transparent: true, opacity: 0.55, roughness: 0.1, side: THREE.DoubleSide }),
   };
   mesh(scene, new THREE.PlaneGeometry(120, 120), M.floor).rotation.x = -Math.PI / 2;
   // ring of iron columns + gallery
@@ -88,7 +92,7 @@ function buildHall() {
     for (let i = 0; i < 8; i++) { const x = i * 128 + 24; g.fillStyle = "#cfe2f2"; g.fillRect(x, 120, 80, 330); g.beginPath(); g.arc(x + 40, 120, 40, Math.PI, 0); g.fill();
       g.strokeStyle = "#5f7a86"; g.lineWidth = 6; g.strokeRect(x, 120, 80, 330); g.beginPath(); g.moveTo(x + 40, 80); g.lineTo(x + 40, 450); g.moveTo(x, 230); g.lineTo(x + 80, 230); g.moveTo(x, 340); g.lineTo(x + 80, 340); g.stroke(); }
     g.fillStyle = "#b8a888"; g.fillRect(0, 470, w, 42); }, [4, 1]);
-  mesh(scene, new THREE.CylinderGeometry(R + 0.4, R + 0.4, 16, 64, 1, true), new THREE.MeshStandardMaterial({ map: wallT, side: THREE.BackSide, roughness: 0.9, emissive: 0x222018 }), 0, 8, 0, false);
+  mesh(scene, new THREE.CylinderGeometry(R + 0.4, R + 0.4, 16, 64, 1, true), new THREE.MeshStandardMaterial({ map: wallT, color: 0x7a6e60, side: THREE.BackSide, roughness: 0.9 }), 0, 8, 0, false);
   // dome: glass shell + iron ribs
   const dome = mesh(scene, new THREE.SphereGeometry(R, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), M.glass, 0, 16, 0, false); dome.scale.y = 0.55;
   for (let i = 0; i < 24; i++) { const rib = mesh(scene, new THREE.TorusGeometry(R, 0.12, 6, 48, Math.PI), M.col, 0, 16, 0, false); rib.rotation.y = i / 24 * Math.PI; rib.scale.y = 0.55; }
@@ -104,10 +108,21 @@ function buildHall() {
   for (const [dx, dz] of [[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]]) mesh(scene, new THREE.BoxGeometry(0.1, 10, 0.1), M.rail, 2.75 + dx, 5.0, 0.4 + dz);
   for (let k = 1; k < 5; k++) mesh(scene, new THREE.BoxGeometry(1.4, 0.06, 0.06), M.rail, 2.75, k * 2, 1.05, false);
   const tw = tower(scene, M);
-  scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x6a5038, 0.6));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3.4); sun.position.set(8, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  scene.add(new THREE.HemisphereLight(0xffe2c0, 0x2a1e16, 0.28));
+  // hanging gas lamps: warm pools of light + glowing bulbs (bloom picks them up)
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, x = Math.cos(a) * 6.5, z = Math.sin(a) * 6.5;
+    mesh(scene, new THREE.CylinderGeometry(0.015, 0.015, 7, 6), M.frame, x, 12.5, z, false);
+    mesh(scene, new THREE.ConeGeometry(0.45, 0.35, 16, 1, true), M.frame, x, 9.1, z, false);
+    mesh(scene, new THREE.SphereGeometry(0.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), x, 8.9, z, false);
+    const pl = new THREE.PointLight(0xffb46a, 22, 14, 1.6); pl.position.set(x, 8.7, z); scene.add(pl); }
+  // dust in the air, catching the light
+  const dc = document.createElement("canvas"); dc.width = dc.height = 64; const dg = dc.getContext("2d"); const rg = dg.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, "rgba(255,235,200,1)"); rg.addColorStop(1, "rgba(255,235,200,0)"); dg.fillStyle = rg; dg.fillRect(0, 0, 64, 64);
+  const dpos = []; for (let i = 0; i < 2500; i++) dpos.push((rnd() - 0.5) * 16, rnd() * 15, (rnd() - 0.5) * 16);
+  const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute("position", new THREE.Float32BufferAttribute(dpos, 3));
+  const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ size: 0.025, map: new THREE.CanvasTexture(dc), transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust);
+  const sun = new THREE.DirectionalLight(0xffd8a8, 5.0); sun.position.set(6, 26, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 16, bottom: -6, near: 1, far: 60 }); sun.shadow.bias = -0.0004; scene.add(sun);
-  return { scene, update: (P) => tw.update(P) };
+  return { scene, update: (P) => { tw.update(P); dust.rotation.y = (P.time || 0) * 0.02; dust.position.y = -((P.time || 0) * 0.05 % 1); } };
 }
 
 // ---------------- blueprint: x-ray of the same tower ----------------
@@ -146,14 +161,16 @@ const BUILD = { hall: buildHall, blue: buildBlue, city: buildCity };
 export function setup(canvas, ss = 1) {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(ss); renderer.setSize(1080, 1920, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   pmrem = new THREE.PMREMGenerator(renderer); envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const cache = {}; const cam = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.1, 400);
+  let comp = null, rp = null; const cache = {}; const cam = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.1, 400);
   return (name, P, time) => {
     const S = cache[name] || (cache[name] = BUILD[name]());
     S.update({ ...P, time });
     cam.fov = P.fov ?? 50; cam.position.set(P.cx, P.cy, P.cz); cam.updateProjectionMatrix(); cam.lookAt(P.tx, P.ty, P.tz);
-    renderer.render(S.scene, cam);
+    if (!comp) { comp = new EffectComposer(renderer); comp.setPixelRatio(ss); comp.setSize(1080, 1920); rp = new RenderPass(S.scene, cam); comp.addPass(rp);
+      comp.addPass(new UnrealBloomPass(new THREE.Vector2(540, 960), 0.55, 0.7, 0.72)); comp.addPass(new OutputPass()); }
+    rp.scene = S.scene; comp.render();
   };
 }
