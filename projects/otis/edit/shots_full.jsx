@@ -76,7 +76,7 @@ export const C = {
     return { cx: key([[0, 4.6], [9.2, -3.4]], t), cy: UP + key([[0, 1.8], [9.2, 3.0]], t), cz: key([[0, 5.6], [9.2, 5.2]], t), tx: 0, ty: UP + 2.2, tz: -0.2, fov: 55,
       plat: UP - (cut ? key([[6.05, 0], [6.6, 0.25]], t) : 0), cut, cutT: Math.max(0, t - 6.05), pawl: cut ? key([[6.1, 0], [6.6, 1]], t) : 0, hl: ph === 4 ? 3 : ph }; },
   S10: (t) => ({ cx: 4.6, cy: UP + 1.9, cz: 3.4, tx: 2.1, ty: UP + 2.7, tz: 0.2, fov: 50, plat: UP, cut: t > 0.83 ? 1 : 0, cutT: Math.max(0, t - 0.83), shake: t > 0.83 && t < 1.1 ? 0.5 : 0 }),
-  S11: (t) => ({ cx: 3.6, cy: UP - 0.2, cz: 6.0, tx: 0, ty: UP + 1.2, tz: 0, fov: 50, plat: UP - key([[0, 0], [0.5, 0.3]], t), cut: 1, cutT: 1.5, pawl: key([[0.2, 0], [0.5, 1]], t), shake: t < 0.9 ? 1 - t : 0 }),
+  S11: (t) => ({ cx: -2.4, cy: UP + 0.9, cz: 5.4, tx: 0, ty: UP + 1.2, tz: 0, fov: 50, plat: UP - key([[0, 0], [0.5, 0.3]], t), cut: 1, cutT: 1.5, pawl: key([[0.2, 0], [0.5, 1]], t), shake: t < 0.9 ? 1 - t : 0 }),
   S12: (t) => ({ cx: 0.6, cy: UP + 0.9, cz: key([[0, 2.7], [2.2, 2.3]], t), tx: -0.3, ty: UP + 1.4, tz: 0.35, fov: 48, plat: UP - 0.3, cut: 1, cutT: 2, pawl: 1 }),
   S13: (t) => ({ cx: 0.2, cy: 1.2, cz: 6.2, tx: 0, ty: 3.3, tz: 0, fov: 60, plat: UP - 0.3, cut: 1, cutT: 2, pawl: 1 }),
   S14: (t) => ({ cx: 0, cy: key([[0, 4], [2.7, 12]], t), cz: 24, tx: 0, ty: key([[0, 14], [2.7, 24]], t), tz: -40, fov: 60 }),
@@ -89,7 +89,7 @@ const crowd = (c, faces, n = 5, z = 3.4, laugh = false, x0 = -2.4, dx = 1.2) => 
 
 export const SHOTS = [
   // 0.00 hook: the platform rises under the dome, he shouts «Рубите трос!»
-  { name: "S1", at: A.S1, scene: "hall", blur: 7, p: C.S1, cam: (t) => ({ s: key([[0, 1.0], [4.1, 1.06]], t), x: 0, y: 0 }),
+  { name: "S1", at: A.S1, scene: "hall", capY: 1660, blur: 7, p: C.S1, cam: (t) => ({ s: key([[0, 1.0], [4.1, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => [OTIS(C.S1(t), { face: t < 2.5 ? { eyes: "smug", brows: "up", mouth: "smirk", stache: true } : { eyes: "open", brows: "angry", mouth: "teeth", stache: true }, arms: { r: ["down", "up", 2.5] } })],
     top: (t) => [<Boom x={230} y={240} text="РУБИТЕ ТРОС!" s={pop(t, 2.6, 2)} rot={-6} size={96} w={640} />] },
   // 4.13 New York, 1854
@@ -110,11 +110,11 @@ export const SHOTS = [
     mid: (t) => [OTIS(C.S6(t)), ...crowd(C.S6(t), (i) => (i % 2 ? { eyes: "open", brows: "sad", mouth: "o", sweat: true } : { eyes: "happy", brows: "up", mouth: "grin" }), 5, 3.4, false, -1.6, 0.8)],
     top: (t) => [<Boom x={200} y={260} text="РАЗОБЬЁТСЯ!" s={pop(t, 0.9, 2)} col="#FFFFFF" rot={-5} size={92} />] },
   // 13.44 the helper raises the axe
-  { name: "S7", at: A.S7, scene: "hall", blur: 7, p: C.S7, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [1.2, 1.08]], t), x: 0, y: 0 }),
+  { name: "S7", at: A.S7, scene: "hall", capY: 1660, blur: 7, p: C.S7, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [1.2, 1.08]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.S7(t); return [OTIS(c, { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true } }),
       <Toon env="skin" {...stand(c, 2.6, 10.06, 0.5, 1.6)} o="helper" dur={2} flip face={{ eyes: "squint", brows: "angry", mouth: "teeth" }} arms={{ r: ["down", "up", 0.1] }} hold={AXE(key([[0, 40], [0.5, -20]], t))} />]; } },
   // 14.68 but Otis had a secret
-  { name: "S8", at: A.S8, scene: "hall", blur: 8, p: C.S8, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
+  { name: "S8", at: A.S8, scene: "hall", capY: 1660, blur: 8, p: C.S8, enter: "cut", cam: (t) => ({ s: 1.04, x: 0, y: 0 }),
     mid: (t) => [OTIS(C.S8(t), { face: { eyes: "smug", brows: "smug", mouth: "grin", stache: true, blinks: [0.6] }, arms: { r: ["down", "point", 0.4] } })],
     top: (t) => [<Label x={210} y={250} w={660} size={66} text="СЕКРЕТ" bg="#FFE45C" s={pop(t, 0.5, 2)} rot={4} />] },
   // 16.04–25.20 blueprint: teeth → spring → catches hidden → rope cut, catches bite
@@ -131,7 +131,7 @@ export const SHOTS = [
     mid: (t) => [OTIS(C.S11(t), { face: t < 1.0 ? { eyes: "shock", brows: "up", mouth: "o", stache: true } : { eyes: "smug", brows: "smug", mouth: "smirk", stache: true } })],
     top: (t) => [<Boom x={230} y={300} text="КЛАЦ!" s={pop(t, 0.35, 0.7)} col="#FFFFFF" rot={6} />, <Label x={260} y={1560} w={560} size={60} text="СТОИТ!" bg="#8FD06A" s={pop(t, 1.07, 2)} rot={-3} />] },
   // 28.80 he lifts his hat: «Всё в порядке, господа»
-  { name: "S12", at: A.S12, scene: "hall", blur: 8, p: C.S12, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.06]], t), x: 0, y: 0 }),
+  { name: "S12", at: A.S12, scene: "hall", capY: 1660, blur: 8, p: C.S12, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.2, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => { const u = ease((t - 0.3) / 0.35); return [<Toon env="skin" {...stand(C.S12(t), -0.35, UP - 0.3 + 0.16, 0.35, 1.7)} o="otis" dur={3} face={{ eyes: "happy", brows: "up", mouth: "grin", stache: true }} arms={{ r: ["down", "up", 0.3] }}
       hold={[...BEARD, ...TOPHAT(lerp(0, 170, u), lerp(0, -40, u), lerp(0, 20, u))]} />]; } },
   // 31.03 the crowd cheers
@@ -145,7 +145,7 @@ export const SHOTS = [
   { name: "S15", at: A.S15, scene: "city", p: C.S15, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => [<Door x={190} y={400} s={key([[0, 0.9], [2.5, 0.96]], t)} open={key([[1.2, 0], [2.4, 0.6]], t)} />] },
   // 37.17 bow, «реальная история», share call
-  { name: "S16", at: A.S16, scene: "hall", blur: 7, p: C.S16, enter: "fade", cam: (t) => ({ s: key([[0, 1.0], [3.1, 1.06]], t), x: 0, y: 0 }),
+  { name: "S16", at: A.S16, scene: "hall", capY: 1660, blur: 7, p: C.S16, enter: "fade", cam: (t) => ({ s: key([[0, 1.0], [3.1, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => [OTIS(C.S16(t), { face: { eyes: "smug", brows: "smug", mouth: "smirk", stache: true, blinks: [0.7] }, arms: { r: ["down", "point", 1.3] } })],
     top: (t) => [<Label x={130} y={1600} w={820} size={60} text="РЕАЛЬНАЯ ИСТОРИЯ" bg="#FFE45C" s={pop(t, 0.1, 1.15)} rot={-3} />,
       t > 1.23 ? <frame x={190} y={170} width={700} height={300} layout="none" origin="center" animate={S(pop(t, 1.23, 3) * (1 + 0.04 * Math.sin(t * 9)), -4)}>

@@ -17,7 +17,7 @@ const SHOTS_SRC = process.env.SHOTS || "shots.jsx";
 await build({ entryPoints: [SHOTS_SRC], bundle: true, platform: "node", format: "esm", outfile: S + "/shots.mjs", jsxFactory: "__h", jsxFragment: "__F", inject: ["h.mjs"], loader: { ".jsx": "jsx" } });
 const MOD = await import(pathToFileURL(S + "/shots.mjs").href + "?" + Date.now());
 const { SHOTS, T } = MOD;
-const Cap = (s) => h("text", { x: 40, y: MOD.CAP_Y ?? 1303, width: 1000, align: "center", fontFamily: "Montserrat", fontWeight: 800, fontSize: 70, color: "#FFFFFF", strokeColor: "#000000", strokeWidth: 5, shadow: { x: 3, y: 4, blur: 0, color: "#000000" } }, s);
+const Cap = (s, y) => h("text", { x: 40, y: y ?? MOD.CAP_Y ?? 1303, width: 1000, align: "center", fontFamily: "Montserrat", fontWeight: 800, fontSize: 70, color: "#FFFFFF", strokeColor: "#000000", strokeWidth: 5, shadow: { x: 3, y: 4, blur: 0, color: "#000000" } }, s);
 let CAPS = MOD.CAPS || [];
 if (process.env.WORDS) {            // 1-2 word cards, break at punctuation, 3 frames before the word
   const W = JSON.parse(readFileSync(process.env.WORDS, "utf8")); CAPS = []; let cur = [];
@@ -83,7 +83,7 @@ for (const f of LIST ?? Array.from({ length: f1 - f0 + 1 }, (_, i) => f0 + i)) {
       c.style.clipPath = `path('${d}')`; document.body.style.background = '#110b19';
       I.innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0"><path d="${d}" fill="none" stroke="#B8902F" stroke-width="14"/><path d="${d}" fill="none" stroke="#1E1418" stroke-width="5"/></svg>`; }
     else { c.style.clipPath = 'none'; I.innerHTML = ''; document.body.style.background = '#000'; } c.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + s + ')'; c.style.filter = (blur > 0.5 ? 'blur(' + blur / 2 + 'px) ' : '') + (P.grade === 0 ? '' : 'contrast(1.08) saturate(0.86) sepia(0.06)'); c.style.opacity = op;
-  }, { ir, P, sh: { name: sh.name, scene: sh.scene, blur: sh.blur }, t, T_, mid: svgWrap(toSVG(sh.mid ? sh.mid(t) : [], t)), top: svgWrap(toSVG(sh.top ? sh.top(t) : [], t)), cap: svgWrap(cap ? toSVG(Cap(cap[1]), 0) : ""), s, cx: cam.x, cy: cam.y, blur, op });
+  }, { ir, P, sh: { name: sh.name, scene: sh.scene, blur: sh.blur }, t, T_, mid: svgWrap(toSVG(sh.mid ? sh.mid(t) : [], t)), top: svgWrap(toSVG(sh.top ? sh.top(t) : [], t)), cap: svgWrap(cap ? toSVG(Cap(cap[1], sh.capY), 0) : ""), s, cx: cam.x, cy: cam.y, blur, op });
   await page.screenshot({ path: `${S}/${process.env.OUT || "frames"}/f${String(f).padStart(4, "0")}.png` });
   if (f % 10 === 0) console.log(`frame ${f} (${sh.name} t=${t.toFixed(2)}) ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
