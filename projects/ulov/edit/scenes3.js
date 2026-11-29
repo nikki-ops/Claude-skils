@@ -103,7 +103,7 @@ function buildMtn() {
   const M = {
     tire: W(0x1c1c1e, 0.9), rim: new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.9, roughness: 0.3 }), dark: W(0x2a2a2e, 0.6),
     disc: new THREE.MeshStandardMaterial({ color: 0x55565c, metalness: 0.7, roughness: 0.4, emissive: 0xff3a10, emissiveIntensity: 0 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.2 }), glass: new THREE.MeshStandardMaterial({ color: 0x1c2a3a, metalness: 0.8, roughness: 0.1 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.2 }), glass: new THREE.MeshStandardMaterial({ color: 0x4a6f92, metalness: 0.5, roughness: 0.12 }),
     glassC: new THREE.MeshStandardMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.12, roughness: 0.05 }),
     trailer: new THREE.MeshStandardMaterial({ map: canvasTex(512, 128, (g, w, h) => { g.fillStyle = "#eef0f2"; g.fillRect(0, 0, w, h); g.fillStyle = "#c8302c"; g.fillRect(0, 96, w, 12); g.fillStyle = "#2f5fa8"; g.font = "bold 56px Arial"; g.fillText("ГРУЗ", 30, 70); }), roughness: 0.5 }),
     gravelSolid: new THREE.MeshStandardMaterial({ map: gravelT, roughness: 1 }),
@@ -175,7 +175,7 @@ function buildMtn() {
     sun.position.set((P.tx ?? 0) + 60, (P.ty ?? 0) + 90, (P.tz ?? 0) + 40); sun.target.position.set(P.tx ?? 0, P.ty ?? 0, P.tz ?? 0);
     F.visible = P.fm != null; if (F.visible) place(F, P.fm, P.fu, P.fsink || 0);
     SV.visible = P.sm != null; if (SV.visible) place(SV, P.sm, P.su, P.ssink || 0, 2.0);
-    DT.visible = P.dz != null; if (DT.visible) { const p = rampP(P.dz); DT.position.set(p[0], p[1], p[2]); DT.rotation.set(0, Math.atan2(-RD[0], -RD[2]) + Math.PI, 0); DT.userData.bed.rotation.x = (P.tilt || 0) * 0.8; }
+    DT.visible = P.dz != null; if (DT.visible) { const p = rampP(P.dz); DT.position.set(p[0], p[1], p[2]); DT.rotation.set(0, Math.atan2(-RD[0], -RD[2]), 0); DT.userData.bed.rotation.x = (P.tilt || 0) * 0.8; }
     for (const [veh, gl, spd] of [[F, P.fglow || 0, P.fspd || 0], [SV, P.sglow || 0, P.sspd || 0]]) for (const w of veh.userData.wheels) { w.userData.disc.material.emissiveIntensity = gl * 2.5; w.rotation.x = -T * spd * 3; }
     // smoke from wheels
     const src = (P.smoke || 0) > 0 ? (P.smokeOn === "svc" ? SV : F) : null;
@@ -187,7 +187,7 @@ function buildMtn() {
       seeds.forEach(([a, b, c, d], i) => { const u = (T * 1.4 + d) % 1; m4.makeTranslation(base.x + a * 6 + a * u * 6, base.y + 0.3 + Math.sin(u * Math.PI) * (2 + b * 4) * fv, base.z + c * 6 + c * u * 6); fount.setMatrixAt(i, m4); }); fount.instanceMatrix.needsUpdate = true; }
     // gravel falling from the dump bed
     const ft = (P.tilt || 0) > 0.4; fall.visible = ft && DT.visible;
-    if (fall.visible) { const bp = new THREE.Vector3(0, 0.6, 3.2); DT.localToWorld(bp); fseeds.forEach(([a, b, c], i) => { const u = (T * 1.2 + b) % 1; m4.makeTranslation(bp.x + a * 2, bp.y + 0.6 - u * u * 2.2, bp.z + c * 0.8 + u * 0.8); fall.setMatrixAt(i, m4); }); fall.instanceMatrix.needsUpdate = true; }
+    if (fall.visible) { const bp = new THREE.Vector3(0, 0.6, 4.6); DT.localToWorld(bp); fseeds.forEach(([a, b, c], i) => { const u = (T * 1.2 + b) % 1; m4.makeTranslation(bp.x + a * 2, bp.y + 0.6 - u * u * 2.2, bp.z + c * 0.8 + u * 0.8); fall.setMatrixAt(i, m4); }); fall.instanceMatrix.needsUpdate = true; }
   } };
 }
 
