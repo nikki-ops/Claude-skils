@@ -89,7 +89,8 @@ function Mouth({ kind, talk, dur }) {
   return [P(MOUTH_CLOSED, { fill: INK, morphTo: MOUTH_OPEN, animate: kf.length > 1 ? [{ property: "morphProgress", keyframes: kf }] : [] })];
 }
 function Face({ e, dur }) {
-  return [...(e.glow ? [<rect x={120} y={196} width={360} height={70} radius={30} fill="#FBD563" opacity={0.9} effects={[{ kind: "blur", params: { px: 9 } }]} />] : []), ...Eyes({ kind: e.eyes || "smug", blinks: e.blinks || [], dur }), ...Brows({ kind: e.brows || "smug" }), ...Mouth({ kind: e.mouth || "smirk", talk: e.talk, dur }),
+  const lk = e.look || [0, 0];
+  return [...(e.glow ? [<rect x={120} y={196} width={360} height={70} radius={30} fill="#FBD563" opacity={0.9} effects={[{ kind: "blur", params: { px: 9 } }]} />] : []), <frame x={lk[0] * 14} y={lk[1] * 10} width={600} height={1000} layout="none">{Eyes({ kind: e.eyes || "smug", blinks: e.blinks || [], dur })}</frame>, ...Brows({ kind: e.brows || "smug" }), ...Mouth({ kind: e.mouth || "smirk", talk: e.talk, dur }),
     ...(e.glasses ? [P(circ(244, 232, 40, 40), { stroke: { width: 7, color: INK } }), P(circ(352, 232, 40, 40), { stroke: { width: 7, color: INK } }), P("M284 232 L312 232", { stroke: { width: 7, color: INK } })] : []),
     ...(e.stache ? [P("M250 272 C268 256 288 264 296 272 C304 264 324 256 342 272 C324 280 268 280 250 272 Z", { fill: INK })] : []),
     ...(e.sweat ? [P("M440 170 C460 200 470 215 455 228 C440 238 425 222 432 205 Z", { fill: "#9AD4FF", stroke: { width: 6, color: INK } })] : []),
@@ -151,7 +152,7 @@ export const OUTFIT = {
 };
 // props: x,y (top-left of the 600x1000 box in scene px), s scale, o outfit key, dur, face (or faces [{at,...}]),
 // arms {l:[from,to,at], r:[...]}, sit, laugh (bool: shake + hat pop), hold (extra nodes in local px, drawn in front)
-export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, faces, arms = {}, sit = false, laugh = false, hold = [], flip = false, anim = [], pose = null }) {
+export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, faces, arms = {}, sit = false, laugh = false, hold = [], flip = false, anim = [], pose = null, handR = [], handL = [], tint = null, shadow = true, details = true }) {
   const O0 = OUTFIT[o]; const O = env === "in" ? { ...O0, body: O0.bodyIn || O0.body, shade: O0.shadeIn || O0.shade } : O0;
   const fs = faces || [{ at: 0, ...face }];
   const legD = (p) => `M${p[0][0]} ${p[0][1]} C${p[1][0]} ${p[1][1]} ${p[2][0]} ${p[2][1]} ${p[3][0]} ${p[3][1]}`;
@@ -165,6 +166,9 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
   ];
   if (O.plaid) for (let i = 0; i < 6; i++) { body.splice(2, 0, P(`M${190 + i * 45} 410 L${178 + i * 48} 700`, { stroke: { width: 6, color: "#8A6418" } }), P(`M165 ${470 + i * 40} L435 ${470 + i * 40}`, { stroke: { width: 5, color: "#E0B24A" } })); }
   if (O.overalls) body.splice(2, 0, P("M205 520 L395 520 L425 660 C430 700 170 700 175 660 Z", { fill: "#2F6FB8" }), P("M225 520 L215 430 M375 520 L385 430", { stroke: { width: 16, color: "#2F6FB8", cap: "round" } }));
+  if (details) body.push(P("M240 430 C270 452 330 452 360 430", { stroke: { width: 6, color: O.shade, cap: "round" } }),
+    <rect x={198} y={520} width={62} height={52} radius={8} fill="none" strokeColor={O.shade} strokeWidth={5} />, <rect x={340} y={520} width={62} height={52} radius={8} fill="none" strokeColor={O.shade} strokeWidth={5} />,
+    P("M168 640 C250 655 350 655 432 640", { stroke: { width: 9, color: O.shade, cap: "round" } }));
   if (O.tie) body.push(P("M300 425 L318 450 L310 560 L300 580 L290 560 L282 450 Z", { fill: O.tie, stroke: { width: 6, color: INK } }));
 
   const bowN = O.bow ? [
@@ -181,8 +185,8 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
   ] : [];
   const head = [
     P(HEAD_INK, { fill: "#1E1418" }),
-    P(HEAD_FILL, { fill: env === "skin" ? "#C8946A" : env === "out" ? "#DBD1ED" : env === "dusk" ? "#D9B8D8" : "#CFCDEA" }),
-    P(HEAD_LIT, { fill: env === "skin" ? "#F2CFA6" : env === "out" ? "#FCFAF8" : env === "dusk" ? "#FFE6DA" : "#E8EEF6", effects: [{ kind: "blur", params: { px: 14 } }] }),
+    P(HEAD_FILL, { fill: tint ? tint : env === "skin" ? "#C8946A" : env === "out" ? "#DBD1ED" : env === "dusk" ? "#D9B8D8" : "#CFCDEA" }),
+    P(HEAD_LIT, { fill: tint ? tint : env === "skin" ? "#F2CFA6" : env === "out" ? "#FCFAF8" : env === "dusk" ? "#FFE6DA" : "#E8EEF6", effects: [{ kind: "blur", params: { px: 14 } }] }),
   ];
   const faceNodes = fs.map((e, i) => (
     <frame x={0} y={0} width={600} height={1000} layout="none" animate={win(i === 0 ? null : e.at, fs[i + 1] ? fs[i + 1].at : null, dur).length && i > 0 ? win(e.at, fs[i + 1] ? fs[i + 1].at : null, dur) : (fs[i + 1] ? win(0, fs[i + 1].at, dur) : [])}>
@@ -200,9 +204,14 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
   const armFront = [Arm({ side: "l", from: arml[0], to: arml[1], at: arml[2] || 0, dur, pts: pose && pose.l }), Arm({ side: "r", from: armr[0], to: armr[1], at: armr[2] || 0, dur, pts: pose && pose.r })];
   const lean = pose ? [{ property: "rotation", from: pose.lean || 0, to: pose.lean || 0, at: 0, duration: 0.02 }, { property: "offsetY", from: pose.bob || 0, to: pose.bob || 0, at: 0, duration: 0.02 }] : [];
   const shake = laugh && dur > 0.5 ? [{ property: "offsetY", keyframes: [{ at: 0, value: 0 }, { at: 0.08, value: -10 }, { at: 0.16, value: 0 }], repeat: Math.max(2, Math.floor((dur - 0.02) / 0.16)) }] : [];
+  const armPts = (side) => { const sp = pose && pose[side]; let A = sp || ARM[(side === "l" ? arml : armr)[1] || (side === "l" ? arml : armr)[0]]; if (side === "r") A = mirrorArm(A); return A; };
+  const handNode = (side, nodes) => { if (!nodes || !nodes.length) return null; const A = armPts(side), [hx, hy] = A[3], [px, py] = A[2], ang = Math.atan2(hy - py, hx - px) * 180 / Math.PI;
+    return <frame x={hx - 300} y={hy - 300} width={600} height={600} layout="none" origin="center" animate={[{ property: "rotation", from: ang, to: ang, at: 0, duration: 0.02 }]}>{nodes}</frame>; };
+  const shadowN = shadow ? [<path d={circ(300, 988, 120, 22)} x={0} y={0} fill="#000000" opacity={0.22} />] : [];
   return (
     <frame x={x} y={y} width={600} height={1000} layout="none" origin="center"
       animate={[{ property: "scale", from: flip ? -s : s, to: flip ? -s : s, at: 0, duration: dur }, ...anim]}>
+      {shadowN}
       {legs}
       <frame x={0} y={0} width={600} height={1000} layout="none" origin="center" animate={[...shake, ...lean]}>
         {body}
@@ -212,6 +221,8 @@ export function Toon({ env = "out", x, y, s = 1, o = "hero", dur, face = {}, fac
         {faceNodes}
         {hat}
         {hold}
+        {handNode("r", handR)}
+        {handNode("l", handL)}
       </frame>
     </frame>
   );

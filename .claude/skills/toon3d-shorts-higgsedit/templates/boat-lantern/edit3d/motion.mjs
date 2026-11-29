@@ -42,3 +42,8 @@ export function laughPose(t, seed = 0) {      // doubled over laughing: lean + b
 }
 // merge helper: pose = mix(stand(t), { r: armSeq(...) })
 export const mix = (...ps) => Object.assign({}, ...ps);
+// move a character between two world points (feet), with ease; returns [x,y,z, moving]
+export function along(t, t0, t1, A, B) { const u = ease((t - t0) / (t1 - t0)); return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u, t > t0 && t < t1]; }
+// raise one knee (bend a stick over it, climb, kick): side "l"|"r", u 0..1
+export function kneeUp(u, side = "r") { const k = 120 * u, L = [[255, 690], [255 - 20, 760 - k * 0.6], [235, 880 - k], [240, 985 - k * 0.9]], Rr = [[345, 690], [345, 790], [356, 880], [360, 985]];
+  return side === "r" ? { legL: [[255, 690], [252, 790], [244, 880], [240, 985]], legR: [[345, 690], [360 + k * 0.4, 760 - k * 0.6], [365 + k * 0.2, 880 - k], [360, 985 - k * 0.9]] } : { legL: L, legR: Rr }; }
