@@ -62,6 +62,7 @@ function Eyes({ kind, blinks, dur }) {
   return out;
 }
 function Brows({ kind }) {
+  if (kind === "none") return [];
   const s = { stroke: { width: 15, color: INK, cap: "round" } };
   const b = { smug: [[-6, 2], [-22, -8]], flat: [[0, 0], [0, 0]], up: [[-30, -24], [-30, -24]], angry: [[8, -14], [8, -14]], sad: [[-14, 10], [-14, 10]] }[kind] || [[0, 0], [0, 0]];
   return [244, 352].map((x, i) => {
