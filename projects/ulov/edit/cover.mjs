@@ -4,7 +4,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const B = "/home/user/Claude-skils/projects/ulov";
 const covers = [
   { img: B + "/render/nocap/f1320.png", out: B + "/publish/cover_B.png", top: "ТОРМОЗА ОТКАЗАЛИ", bot: "А СПРАВА — ТУПИК", col: "#FFD34A" },
-  { img: B + "/render/nocap/f0045.png", out: B + "/publish/cover_A.png", top: "НАСЫПАЛ ГРАВИЙ,", bot: "ЧТОБЫ МАШИНЫ ТОНУЛИ", col: "#FF6A7A" },
+  { img: B + "/render/nocap/f0014.png", out: B + "/publish/cover_A.png", top: "НАСЫПАЛ ГРАВИЙ,", bot: "ЧТОБЫ МАШИНЫ ТОНУЛИ", col: "#FF6A7A" },
 ];
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 for (const c of covers) {
