@@ -53,7 +53,7 @@ const shell = `<!doctype html><html><head><meta charset="utf-8"><link rel="style
 <script type="importmap">{"imports":{"three":"/projects/three_test/node_modules/three/build/three.module.js","three/addons/":"/projects/three_test/node_modules/three/examples/jsm/"}}</script>
 <style>body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
 canvas,svg{position:absolute;left:0;top:0}#cap{position:absolute;left:0;top:0}</style></head><body>
-<div id="cam"><canvas id="bg" style="width:1080px;height:1920px"></canvas><div id="mid"></div><div id="top"></div></div><div id="vig" style="position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,4,0.55) 100%)"></div><div id="iris"></div><div id="cap"></div>
+<div id="cam"><canvas id="bg" style="width:1080px;height:1920px"></canvas><div id="mid"></div><div id="top"></div></div><div id="vig" style="display:${process.env.NOVIG ? "none" : "block"};position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,4,0.55) 100%)"></div><div id="iris"></div><div id="cap"></div>
 <script type="module">import { setup } from "${SC3}"; window.R = setup(document.getElementById("bg"), ${SS}); window.READY = true;</script>
 </body></html>`;
 const SH = resolve(process.env.SCR) + "/anim3.html"; writeFileSync(SH, shell);
@@ -82,7 +82,7 @@ for (const f of LIST ?? Array.from({ length: f1 - f0 + 1 }, (_, i) => f0 + i)) {
       const d = ir.two ? circ(540 - r * 0.62) + ' ' + circ(540 + r * 0.62) : circ(540);
       c.style.clipPath = `path('${d}')`; document.body.style.background = '#110b19';
       I.innerHTML = `<svg width="1080" height="1920" style="position:absolute;left:0;top:0"><path d="${d}" fill="none" stroke="#B8902F" stroke-width="14"/><path d="${d}" fill="none" stroke="#1E1418" stroke-width="5"/></svg>`; }
-    else { c.style.clipPath = 'none'; I.innerHTML = ''; document.body.style.background = '#000'; } c.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + s + ')'; c.style.filter = (blur > 0.5 ? 'blur(' + blur / 2 + 'px) ' : '') + (P.grade === 0 ? '' : 'contrast(1.08) saturate(0.86) sepia(0.06)'); c.style.opacity = op;
+    else { c.style.clipPath = 'none'; I.innerHTML = ''; document.body.style.background = '#000'; } c.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + s + ')'; c.style.filter = (blur > 0.5 ? 'blur(' + blur / 2 + 'px) ' : '') + (P.grade === 0 ? '' : P.grade === 2 ? 'contrast(1.06) saturate(1.15)' : 'contrast(1.08) saturate(0.86) sepia(0.06)'); c.style.opacity = op;
   }, { ir, P, sh: { name: sh.name, scene: sh.scene, blur: sh.blur }, t, T_, mid: svgWrap(toSVG(sh.mid ? sh.mid(t) : [], t)), top: svgWrap(toSVG(sh.top ? sh.top(t) : [], t)), cap: svgWrap(cap ? toSVG(Cap(cap[1], sh.capY), 0) : ""), s, cx: cam.x, cy: cam.y, blur, op });
   await page.screenshot({ path: `${S}/${process.env.OUT || "frames"}/f${String(f).padStart(4, "0")}.png` });
   if (f % 10 === 0) console.log(`frame ${f} (${sh.name} t=${t.toFixed(2)}) ${((Date.now() - t0) / 1000).toFixed(0)}s`);
