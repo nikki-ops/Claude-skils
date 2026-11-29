@@ -76,7 +76,7 @@ export const C = {
   U9: (t) => { const w = onRamp(6, -1.5); return { ...look([w[0] - 1.2, w[1] + 1.5, w[2] + 3.4], [w[0], w[1] + 2.0, w[2]], 50) }; },
   U10: (t) => { const g = onRamp(key([[0, 3], [1.6, 4]], t), 0); return { ...look([g[0] - 0.6, g[1] + 0.9, g[2] + 1.6], [g[0] + 0.3, g[1] + 0.05, g[2] - 0.6], 50) }; },
   U11: (t) => ({ cx: 0.3, cy: 1.3, cz: key([[0, 4.2], [3.8, 3.6]], t), tx: 0, ty: 0.85, tz: 0, fov: 50, ...G }),
-  U12: (t) => { const u = key([[0, 2], [2.8, 16]], t), p = rampP(u); return { ...look([p[0] + RN[0] * 10 - RD[0] * 4, p[1] + 2.2, p[2] + RN[2] * 10 - RD[2] * 4], [p[0], p[1] + 0.8, p[2]], 50), fm: "ramp", fu: u, fsink: key([[0, 0], [2.8, 0.55]], t), fspd: key([[0, 8], [2.8, 0]], t), fountain: key([[0, 1], [2.6, 0.2]], t), fsrc: "fura" }; },
+  U12: (t) => { const u = key([[0, 2], [2.8, 16]], t), p = rampP(u); return { ...look([p[0] - RN[0] * 11 - RD[0] * 5, p[1] + 3.2, p[2] - RN[2] * 11 - RD[2] * 5], [p[0], p[1] + 0.8, p[2]], 50), fm: "ramp", fu: u, fsink: key([[0, 0], [2.8, 0.55]], t), fspd: key([[0, 8], [2.8, 0]], t), fountain: key([[0, 1], [2.6, 0.2]], t), fsrc: "fura" }; },
   U13: (t) => { const b = onRamp(5, 1.2); return { ...look([b[0] - 1.4, b[1] + 1.0, b[2] + 3.0], [b[0], b[1] + 1.9, b[2]], 52) }; },
   U14: (t) => { const z = key([[0, 110], [2.3, 92]], t), r = roadP(z); return { ...look([r[0] - 8, r[1] + 3, r[2] - 15], [r[0], r[1] + 1.5, r[2]], 52), sm: "road", su: z, sspd: 4 }; },
   U15: (t) => { const z = 80 - t * 6, r = roadP(z); return { ...look([r[0] + 2.4, r[1] + 0.7, r[2] - 3.4], [r[0] + 1.0, r[1] + 0.45, r[2] - 1.8], 45), sm: "road", su: z, sspd: 6, sglow: 1.2, smoke: 1, smokeOn: "svc" }; },
@@ -106,7 +106,7 @@ export const SHOTS = [
   // 8.59 drivers laugh and photograph the sign
   { name: "U4", at: A.U4, scene: "mtn", p: C.U4, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.9, 1.05]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.U4(t), s = rampP(2); return [["dr1", -2.6, 0.5], ["dr2", -0.6, 1.8], ["dr3", 1.4, 0.6]].map(([o, dx, dz], i) =>
-      <Toon env="skin" {...stand(c, s[0] - 4 + dx, s[1], s[2] + 3 + dz, 1.7)} o={o} dur={4} face={{ eyes: "happy", brows: "up", mouth: "grin" }} hold={i === 1 ? PHONE : []} pose={i === 1 ? mix(idle(t, 2), { r: [[212, 440], [170, 540], [220, 580], [270, 560]], lean: -4 }) : laughPose(t, i * 1.3)} />); },
+      <Toon env="skin" {...stand(c, s[0] - 3.2 + dx * 0.8, s[1], s[2] + 5.2 + dz * 0.4, 1.7)} o={o} dur={4} face={{ eyes: "happy", brows: "up", mouth: "grin" }} hold={i === 1 ? PHONE : []} pose={i === 1 ? mix(idle(t, 2), { r: [[212, 440], [170, 540], [220, 580], [270, 560]], lean: -4 }) : laughPose(t, i * 1.3)} />); },
     top: (t) => [<Boom x={230} y={170} text="ХА-ХА-ХА" s={pop(t, 0.1, 9)} col="#FFFFFF" rot={-5} />, (t > 1.6 && t < 1.75) || (t > 2.3 && t < 2.42) ? <rect x={0} y={0} width={1080} height={1920} fill="#FFFFFF" opacity={0.7} /> : null] },
   // 11.52 serpentine, 12 km descent, city below
   { name: "U5", at: A.U5, scene: "mtn", p: C.U5, enter: "fade", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
