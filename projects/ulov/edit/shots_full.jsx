@@ -114,7 +114,7 @@ export const C = {
   U17: (t) => { const z = key([[0, 50], [3.3, 14]], t), r = roadP(z); return { ...look([r[0] + 0.2, r[1] + 2.3, r[2] - 1.2], [r[0] - 6, r[1] - 2, r[2] - 50], 62), sm: "road", su: z, sspd: 12, sglow: 1.2 }; },
   U18: (t) => { const onR = t > 0.9; const u = onR ? key([[0.9, 0], [3.8, 21]], t) : key([[0, 6], [0.9, -6]], t); const p = onR ? rampP(u) : roadP(u);
     return { ...look([p[0] - 10, p[1] + 4.5, p[2] + 12], [p[0], p[1] + 0.8, p[2]], 52), sm: onR ? "ramp" : "road", su: u, ssink: onR ? key([[1.2, 0], [3.7, 0.5]], t) : 0, sspd: onR ? key([[0.9, 10], [3.8, 0]], t) : 12, fountain: onR ? key([[0.9, 1], [3.6, 0.6], [4.4, 0]], t) : 0, fsrc: "svc", sglow: 1 }; },
-  U19: (t) => { const p = rampP(21); return { ...look([p[0] + RD[0] * 9 - RN[0] * 3, p[1] + 1.8, p[2] + RD[2] * 9 - RN[2] * 3], [p[0] + RD[0] * 2, p[1] + 1.2, p[2] + RD[2] * 2], 50), sm: "ramp", su: 21, ssink: 0.5 }; },
+  U19: (t) => { const p = rampP(21); return { ...look([p[0] + RD[0] * 12 - RN[0] * 5, p[1] + 2.0, p[2] + RD[2] * 12 - RN[2] * 5], [p[0] + RD[0] * 3.5 + RN[0] * 0.5, p[1] + 1.0, p[2] + RD[2] * 3.5 + RN[2] * 0.5], 55), sm: "ramp", su: 21, ssink: 0.5 }; },
 };
 const U3cam = C.U3;
 const WORKER = (c, Pp, extra = {}, t = 0) => <Toon env="skin" {...stand(c, Pp[0], Pp[1], Pp[2], 1.7)} o="worker" dur={4} face={{ eyes: "smug", brows: "smug", mouth: "smirk" }} hold={[...HELMET(), ...VEST]} pose={mix(idle(t, 1), { r: gesture(t, 2), l: HIPS })} {...extra} />;
@@ -179,7 +179,7 @@ export const SHOTS = [
     top: (t) => [<Label x={170} y={250} w={740} size={58} text="НЕ УТРАМБОВАН" bg="#FFFFFF" s={pop(t, 0.6, 9)} rot={-3} />] },
   // 24.50 beach: he runs, the legs sink, he slows and gets stuck
   { name: "U11", at: A.U11, scene: "beach", p: C.U11, enter: "whip", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.U11(t), x = key([[0, -2.6], [2.2, 0.2], [3.8, 0.6]], t), sink = key([[1.7, 0], [3.0, 0.3]], t), st = stand(c, x, -sink, 0, 1.7), gy = st.y + 500 + 470 * st.s;
+    mid: (t) => { const c = C.U11(t), x = key([[0, -1.3], [2.2, 0.2], [3.8, 0.5]], t), sink = key([[1.7, 0], [3.0, 0.3]], t), st = stand(c, x, -sink, 0, 1.7), gy = st.y + 500 + 470 * st.s;
       return [<Toon env="skin" {...st} o="dr1" dur={4} face={t < 1.97 ? { eyes: "happy", brows: "up", mouth: "grin" } : { eyes: "shock", brows: "up", mouth: "o", sweat: true }} pose={t < 3.0 ? walk(t, t < 1.97 ? 2.4 : 1.0, t < 1.97 ? 1.2 : 0.5) : mix(idle(t, 1), { r: HANDS_UP, l: HANDS_UP, lean: Math.sin(t * 12) * 6 })} />,
         P_(`M0 ${gy} C300 ${gy - 20} 780 ${gy - 20} 1080 ${gy} L1080 1920 L0 1920 Z`, { fill: "#E2C98E" }), ...[0, 1, 2].map((k) => P_(circ(st.x + 300 + (k - 1) * 70 * st.s, gy - 6, 40 * st.s, 12 * st.s), { fill: "#D2B67A" }))]; },
     top: (t) => [<Label x={220} y={240} w={640} size={60} text="КАК ПЕСОК" bg="#FFE45C" s={pop(t, 0.6, 9)} rot={-3} />, <Boom x={220} y={430} text="ВЯЗНУТ!" s={pop(t, 2.2, 9)} col="#FFFFFF" rot={6} size={96} />] },
@@ -213,14 +213,14 @@ export const SHOTS = [
   // 47.01 one metre from the end: boss climbs out knee-deep, worker strolls up with the shovel
   { name: "U19", at: A.U19, scene: "mtn", capY: 1720, p: C.U19, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [1.3, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.U19(t), p = rampP(21), q = [p[0] - RN[0] * 1.9 + RD[0] * 4.2, p[1] - 0.45, p[2] - RN[2] * 1.9 + RD[2] * 4.2], st = stand(c, q[0], q[1], q[2], 1.75), gy = st.y + 500 + 300 * st.s;
-      const wq = along(t, 0, 1.2, [p[0] + RN[0] * 6 + RD[0] * 9, p[1], p[2] + RN[2] * 6 + RD[2] * 9], [p[0] + RN[0] * 1.5 + RD[0] * 6.5, p[1], p[2] + RN[2] * 1.5 + RD[2] * 6.5]);
+      const wq = along(t, 0, 1.0, [q[0] - RN[0] * 4.5, q[1] + 0.45, q[2] - RN[2] * 4.5], [q[0] - RN[0] * 1.4 + RD[0] * 0.3, q[1] + 0.45, q[2] - RN[2] * 1.4 + RD[2] * 0.3]);
       return [<Toon env="skin" {...st} o="boss" dur={2} face={{ eyes: "shock", brows: "up", mouth: "o", glasses: true, sweat: true }} hold={HELMET("#F2F2F2")} pose={mix(idle(t, 1), { lean: Math.sin(t * 14) * 4, r: HANDS_UP, l: HANDS_UP })} />,
         ...Array.from({ length: 14 }, (_, i) => P_(circ(st.x + 300 + (i - 7) * 26 * st.s, gy + (i % 3) * 6 * st.s, 18 * st.s, 12 * st.s), { fill: i % 2 ? "#8A8378" : "#6E685E", stroke: { width: 3, color: INK } })),
         WORKER(c, wq, { flip: wq[3], face: { eyes: "smug", brows: "smug", mouth: "grin", look: [-1, 0] }, handR: H_SHOVEL, pose: wq[3] ? walk(t, 1.6) : mix(idle(t, 1), { r: W_GRIP, l: HIPS }) }, t)]; },
     top: (t) => [<Label x={340} y={230} w={400} size={80} text="1 М" bg="#FFE45C" s={pop(t, 0.2, 9)} rot={-4} />] },
   // 48.29 Monday: no asphalt — the boss himself shovels gravel next to the worker
   { name: "U20", at: A.U20, scene: "mtn", capY: 1700, p: (t) => C.U1(t * 0.6), enter: "fade", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.U1(t * 0.6); return [...shoveler(c, onRamp(7.2, 0.6), t + 0.4, 1.1, false, { eyes: "squint", brows: "sad", mouth: "flat", glasses: true, sweat: true }, [], "boss", HELMET("#F2F2F2")),
+    mid: (t) => { const c = C.U1(t * 0.6); return [...shoveler(c, onRamp(8.0, -0.3), t + 0.4, 1.1, false, { eyes: "squint", brows: "sad", mouth: "flat", glasses: true, sweat: true }, [], "boss", HELMET("#F2F2F2")),
       ...shoveler(c, WPOS, t, 0.9, false, { eyes: "smug", brows: "smug", mouth: "grin" }, VEST)]; },
     top: (t) => [<Label x={190} y={230} w={700} size={64} text="ПН: ЕЩЁ ГРАВИЙ" bg="#FFE45C" s={pop(t, 1.79, 1.2)} rot={-3} />] },
   // 51.35 loop: identical to the first frame
