@@ -77,8 +77,8 @@ function Stones({ t, t0, x, y, dir = 1, n = 9, s = 1, up = 1 }) {
 }
 const Flash = ({ on }) => (on ? <rect x={0} y={0} width={1080} height={1920} fill="#FFFFFF" opacity={0.75} /> : null);
 // cab window frame + wheel for in-cab close-ups
-const CabOverlay = ({ t, shake = 0 }) => [<rect x={-40} y={-40} width={1160} height={2000} fill="none" strokeColor="#2A2A30" strokeWidth={150} />,
-  <frame x={0} y={1380 + Math.sin(t * 40) * shake} width={1080} height={540} layout="none">{P_(circ(540, 300, 300, 300), { stroke: { width: 46, color: "#1E1A22" } })}{P_("M240 300 L840 300 M540 300 L540 600", { stroke: { width: 34, color: "#1E1A22" } })}{P_(circ(540, 300, 60, 60), { fill: "#2A2630" })}</frame>];
+const CabOverlay = ({ t, shake = 0 }) => [<rect x={0} y={1300} width={1080} height={620} fill="#2A2730" />, <rect x={0} y={1280} width={1080} height={40} radius={10} fill="#3A3742" />, <rect x={-40} y={-40} width={1160} height={2000} fill="none" strokeColor="#2A2A30" strokeWidth={150} />,
+  <frame x={0} y={1180 + Math.sin(t * 40) * shake} width={1080} height={540} layout="none">{P_(circ(540, 300, 300, 300), { stroke: { width: 46, color: "#55505E" } })}{P_(circ(540, 300, 300, 300), { stroke: { width: 8, color: INK } })}{P_("M240 300 L840 300 M540 300 L540 600", { stroke: { width: 34, color: "#55505E" } })}{P_(circ(540, 300, 60, 60), { fill: "#6A6574", stroke: { width: 6, color: INK } })}</frame>];
 function Pedal({ t, t0, t1 }) {   // close-up: shoe presses the brake pedal and it sinks to the floor
   const u = cl((t - t0) / (t1 - t0)), py = lerp(900, 1500, u * u);
   return <frame x={0} y={0} width={1080} height={1920} layout="none">
@@ -100,7 +100,7 @@ export const C = {
   U3: (t) => { const e = onRamp(2.6, -2.6), g = onRamp(8, 0.4); return { ...look([e[0], e[1] + 1.6, e[2]], [g[0], g[1] + 1.5, g[2]], 50) }; },
   U4: (t) => { const s = rampP(2); return { ...look([s[0] - 6, s[1] + 2.2, s[2] + key([[0, 10], [2.9, 8.5]], t)], [s[0] + 3, s[1] + 2.4, s[2] - 2], 55) }; },
   U5: (t) => ({ ...look([key([[0, 80], [3.6, 50]], t), key([[0, 150], [3.6, 100]], t), key([[0, 300], [3.6, 250]], t)], [-10, -20, -60], 58), fm: "road", fu: key([[0, 200], [3.6, 165]], t), fspd: 3 }),
-  U6: (t) => { const z = 84 - t * 3, r = roadP(z); return { ...look([r[0] + 0.3, r[1] + 3.0, r[2] - 8.6], [r[0] - 0.5, r[1] + 2.4, r[2] - 6.0], 55), fm: "road", fu: z, fspd: 3 }; },
+  U6: (t) => { const z = 84 - t * 5, r = roadP(z); return { ...look([r[0] + 2, r[1] + 3.0, r[2] + 6], [r[0] + 1.5, r[1] + 2.0, r[2] - 30], 60) }; },
   U7: (t) => { const z = 60 - t * 6, r = roadP(z); return { ...look([r[0] + 2.6, r[1] + 0.9, r[2] - 6.6], [r[0] + 1.1, r[1] + 0.6, r[2] - 5.0], 45), fm: "road", fu: z, fspd: 6, fglow: key([[0, 0.6], [1.4, 1.2]], t), smoke: key([[0.4, 0], [1.4, 0.9]], t), smokeOn: "fura" }; },
   U8: (t) => { const z = key([[0, 48], [2.8, 10]], t), r = roadP(z); return { ...look([r[0] - 9, r[1] + 3, r[2] - 14 - t * 2], [r[0], r[1] + 2, r[2]], 55), fm: "road", fu: z, fspd: 12, fglow: 1.2, smoke: 0.8, smokeOn: "fura" }; },
   U9: (t) => { const w = WPOS; return { ...look([w[0] - 1.4, w[1] + 1.6, w[2] + 4.0], [w[0], w[1] + 1.55, w[2]], 50) }; },
@@ -108,12 +108,13 @@ export const C = {
   U11: (t) => ({ cx: 0.3, cy: 1.3, cz: 4.4, tx: 0, ty: 0.85, tz: 0, fov: 52, ...G }),
   U12: (t) => { const u = key([[0, 2], [2.6, 15]], t), p = rampP(u), e = rampP(24); return { ...look([e[0] - RN[0] * 2.5, e[1] + 2.6, e[2] - RN[2] * 2.5], [p[0], p[1] + 1.6, p[2]], 48), fm: "ramp", fu: u, fsink: key([[0, 0], [2.6, 0.55]], t), fspd: key([[0, 8], [2.6, 0]], t), fountain: key([[0, 1], [2.4, 0.2]], t), fsrc: "fura" }; },
   U13: (t) => U3cam(t),
-  U14: (t) => { const z = 110 - t * 4, r = roadP(z); return { ...look([r[0] + 0.45, r[1] + 1.95, r[2] - 1.45], [r[0] - 0.45, r[1] + 1.85, r[2] + 0.2], 60), sm: "road", su: z, sspd: 4 }; },
+  U14: (t) => { const z = 110 - t * 4, r = roadP(z); return { ...look([r[0] + 2, r[1] + 2.2, r[2] + 6], [r[0] + 2, r[1] + 1.6, r[2] - 30], 60) }; },
   U15: (t) => { const z = 80 - t * 6, r = roadP(z); return { ...look([r[0] + 2.4, r[1] + 0.7, r[2] - 3.4], [r[0] + 1.0, r[1] + 0.45, r[2] - 1.8], 45), sm: "road", su: z, sspd: 6, sglow: 1.2, smoke: 1, smokeOn: "svc" }; },
-  U16: (t) => { const z = 70 - t * 4, r = roadP(z); return { ...look([r[0] + 0.45, r[1] + 1.95, r[2] - 1.45], [r[0] - 0.45, r[1] + 1.85, r[2] + 0.2], 60), sm: "road", su: z, sspd: 8, sglow: 1.2 }; },
+  U16: (t) => { const z = 70 - t * 8, r = roadP(z); return { ...look([r[0] + 2, r[1] + 2.2, r[2] + 6], [r[0] + 1, r[1] + 1.2, r[2] - 30], 60) }; },
   U17: (t) => { const z = key([[0, 50], [3.3, 14]], t), r = roadP(z); return { ...look([r[0] + 0.2, r[1] + 2.3, r[2] - 1.2], [r[0] - 6, r[1] - 2, r[2] - 50], 62), sm: "road", su: z, sspd: 12, sglow: 1.2 }; },
-  U18: (t) => { const onR = t > 0.9; const u = onR ? key([[0.9, 0], [3.8, 21]], t) : key([[0, 6], [0.9, -6]], t); const p = onR ? rampP(u) : roadP(u);
-    return { ...look([p[0] - 10, p[1] + 4.5, p[2] + 12], [p[0], p[1] + 0.8, p[2]], 52), sm: onR ? "ramp" : "road", su: u, ssink: onR ? key([[1.2, 0], [3.7, 0.5]], t) : 0, sspd: onR ? key([[0.9, 10], [3.8, 0]], t) : 12, fountain: onR ? key([[0.9, 1], [3.6, 0.6], [4.4, 0]], t) : 0, fsrc: "svc", sglow: 1 }; },
+  U18: (t) => { const A0 = roadP(14), A1 = roadP(2), A2 = rampP(0), A3 = rampP(21); const bz = (u) => { const m = 1 - u; return [0, 1, 2].map((k) => m * m * m * A0[k] + 3 * m * m * u * A1[k] + 3 * m * u * u * A2[k] + u * u * u * A3[k]); };
+    const u = key([[0, 0], [1.4, 0.45], [3.8, 1]], t), p = bz(u), q = bz(Math.min(1, u + 0.02)), yaw = Math.atan2(-(q[0] - p[0]), -(q[2] - p[2])), onR = u > 0.42;
+    return { ...look([p[0] - 11, p[1] + 5, p[2] + 12], [p[0], p[1] + 0.8, p[2]], 52), sm: "pt", spx: p[0], spy: p[1], spz: p[2], syaw: yaw, ssink: onR ? key([[1.4, 0], [3.7, 0.5]], t) : 0, sspd: key([[0, 12], [1.4, 10], [3.8, 0]], t), fountain: onR ? key([[1.3, 1], [3.6, 0.6], [4.4, 0]], t) : 0, fsrc: "svc", sglow: 1 }; },
   U19: (t) => { const p = rampP(21); return { ...look([p[0] + RD[0] * 12 - RN[0] * 5, p[1] + 2.0, p[2] + RD[2] * 12 - RN[2] * 5], [p[0] + RD[0] * 3.5 + RN[0] * 0.5, p[1] + 1.0, p[2] + RD[2] * 3.5 + RN[2] * 0.5], 55), sm: "ramp", su: 21, ssink: 0.5 }; },
 };
 const U3cam = C.U3;
@@ -138,11 +139,11 @@ export const SHOTS = [
     top: (t) => [<Label x={290} y={250} w={500} size={70} text="100 М" bg="#FFE45C" s={pop(t, 0.2, 9)} rot={-4} />, <Label x={290} y={1560} w={500} size={64} text="ТУПИК" bg="#D21E34" fg="#FFFFFF" s={pop(t, 1.2, 9)} rot={3} />] },
   // 4.81 boss storms in, turns purple, points, kicks the gravel
   { name: "U3", at: A.U3, scene: "mtn", capY: 1720, p: C.U3, enter: "cut", cam: (t) => ({ s: 1.0, x: t > 3.0 && t < 3.25 ? Math.sin(t * 80) * 10 : 0, y: 0 }),
-    mid: (t) => { const c = C.U3(t), bp = along(t, 0, 1.3, onRamp(15, 2.2), onRamp(8.2, 0.6)), wp = onRamp(6.6, -0.9), st = stand(c, bp[0], bp[1], bp[2], 1.75), foot = toScreen(st, 360, 960);
+    mid: (t) => { const c = C.U3(t), bp = along(t, 0, 1.3, onRamp(13, 3.6), onRamp(8.4, 1.0)), wp = onRamp(6.6, -0.9), st = stand(c, bp[0], bp[1], bp[2], 1.75), foot = toScreen(st, 360, 960);
       const purple = cl((t - 2.3) / 0.5);
-      return [WORKER(c, wp, { face: { eyes: "open", brows: "up", mouth: "o", look: [1, 0] }, handR: H_SHOVEL, pose: mix(idle(t, 1), { lean: -6, r: W_GRIP, l: HIPS }) }, t),
-        <Toon env="skin" {...st} o="boss" dur={4} flip={bp[3]} tint={purple > 0.5 ? "#9A5AC8" : null} face={{ eyes: purple > 0.5 ? "squint" : "open", brows: "angry", mouth: "teeth", glasses: true, look: [-1, 0] }} hold={HELMET("#F2F2F2")}
+      return [<Toon env="skin" {...st} o="boss" dur={4} flip={bp[3]} tint={purple > 0.5 ? "#9A5AC8" : null} face={{ eyes: purple > 0.5 ? "squint" : "open", brows: "angry", mouth: "teeth", glasses: true, look: [-1, 0] }} hold={HELMET("#F2F2F2")}
           pose={bp[3] ? mix(walk(t, 2), { r: "fwd" && [[212, 440], [150, 520], [120, 600], [150, 660]] }) : t > 2.9 && t < 3.4 ? mix(kneeUp(Math.sin((t - 2.9) / 0.5 * Math.PI), "r"), { lean: -8, r: HIPS, l: HIPS }) : mix(idle(t, 3), { lean: Math.sin(t * 9) * 3, r: armLoop(t, [[0, "point"], [0.2, "fwd"], [0.4, "point"]]), l: HIPS })} />,
+        WORKER(c, wp, { face: { eyes: "open", brows: "up", mouth: "o", look: [1, 0] }, handR: H_SHOVEL, pose: mix(idle(t, 1), { lean: -6, r: W_GRIP, l: HIPS }) }, t),
         <Stones t={t} t0={3.1} x={foot.x} y={foot.y} dir={-1} n={12} s={st.s * 1.6} />]; },
     top: (t) => [<Boom x={210} y={150} text="ДЕНЬГИ В ПЕСОК!" s={pop(t, 2.64, 9)} rot={-6} size={84} w={660} />] },
   // 8.59 drivers walk up, one takes a selfie with the sign (flash), others crack up
@@ -157,7 +158,7 @@ export const SHOTS = [
     top: (t) => [<Label x={190} y={230} w={700} size={60} text="12 КМ СПУСКА" bg="#FFFFFF" s={pop(t, 1.22, 9)} rot={-3} />, <Label x={300} y={1560} w={480} size={64} text="ГОРОД" bg="#FFE45C" s={pop(t, 2.69, 9)} rot={3} />] },
   // 15.10 in the truck cab: the driver rides the brakes, starts to worry
   { name: "U6", at: A.U6, scene: "mtn", capY: 1260, p: C.U6, enter: "whip", cam: (t) => ({ s: 1.0, x: Math.sin(t * 30) * 2, y: 0 }),
-    top: (t) => [<Toon env="skin" x={180} y={560} s={1.35} o="dr3" dur={2} face={{ eyes: t < 0.7 ? "open" : "shock", brows: "up", mouth: t < 0.7 ? "flat" : "o", look: [0, 1], sweat: t > 0.7 }} pose={mix(idle(t, 1), { r: W_GRIP, l: W_GRIP, lean: Math.sin(t * 6) * 2 })} />, ...CabOverlay({ t, shake: 3 })] },
+    top: (t) => [<Toon env="skin" x={180} y={640} s={1.35} o="dr3" dur={2} face={{ eyes: t < 0.7 ? "open" : "shock", brows: "up", mouth: t < 0.7 ? "flat" : "o", look: [0, 1], sweat: t > 0.7 }} pose={mix(idle(t, 1), { r: W_GRIP, l: W_GRIP, lean: Math.sin(t * 6) * 2 })} />, ...CabOverlay({ t, shake: 3 })] },
   // 16.38 brake discs glow red
   { name: "U7", at: A.U7, scene: "mtn", p: C.U7, enter: "cut", cam: (t) => ({ s: 1.04, x: Math.sin(t * 40) * 3, y: 0 }),
     top: (t) => [<Boom x={220} y={240} text="ТОРМОЗА ГОРЯТ" s={pop(t, 0.3, 9) * 0.85} col="#FF6A3A" rot={-4} size={90} />] },
@@ -189,19 +190,19 @@ export const SHOTS = [
   // 31.18 boss shoves the order into the worker's face, worker shrugs
   { name: "U13", at: A.U13, scene: "mtn", capY: 1720, p: C.U13, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.U13(t), wp = onRamp(6.6, -0.9), bp = onRamp(8.0, 0.5); return [
-      WORKER(c, wp, { face: { eyes: "smug", brows: "up", mouth: "flat", look: [1, 0] }, handR: H_SHOVEL, pose: mix(idle(t, 1), { r: t > 1.4 ? HANDS_UP : W_GRIP, l: t > 1.4 ? HANDS_UP : HIPS }) }, t),
-      BOSS(c, bp, { face: { eyes: "smug", brows: "angry", mouth: "talk", talk: [[0.2, 2.4]], glasses: true, look: [-1, 0] }, handR: H_PAPER, pose: mix(idle(t, 3), { lean: -6, r: armSeq(t, [[0, "hip"], [0.4, [[212, 440], [120, 470], [40, 440], [-40, 420]]]]), l: HIPS }) }, t)]; },
+      BOSS(c, bp, { face: { eyes: "smug", brows: "angry", mouth: "talk", talk: [[0.2, 2.4]], glasses: true, look: [-1, 0] }, handR: H_PAPER, pose: mix(idle(t, 3), { lean: -6, r: armSeq(t, [[0, "hip"], [0.4, [[212, 440], [120, 470], [40, 440], [-40, 420]]]]), l: HIPS }) }, t),
+      WORKER(c, wp, { face: { eyes: "smug", brows: "up", mouth: "flat", look: [1, 0] }, handR: H_SHOVEL, pose: mix(idle(t, 1), { r: t > 1.4 ? HANDS_UP : W_GRIP, l: t > 1.4 ? HANDS_UP : HIPS }) }, t)]; },
     top: (t) => [<Label x={170} y={230} w={740} size={50} text="ПН: ЗАКАТАТЬ АСФАЛЬТОМ" bg="#FFFFFF" s={pop(t, 0.8, 9)} rot={-3} />] },
   // 33.79 Friday: the boss drives down himself, sipping coffee
   { name: "U14", at: A.U14, scene: "mtn", capY: 1260, p: C.U14, enter: "fade", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    top: (t) => [<Toon env="skin" x={180} y={560} s={1.35} o="boss" dur={2} face={{ eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, blinks: [1.2] }} hold={HELMET("#F2F2F2")} handR={H_CUP} pose={mix(idle(t, 1), { r: armLoop(t, [[0, [[212, 440], [150, 520], [200, 520], [260, 470]]], [0.9, [[212, 440], [150, 450], [210, 380], [250, 330]]], [1.8, [[212, 440], [150, 520], [200, 520], [260, 470]]]]), l: W_GRIP })} />,
+    top: (t) => [<Toon env="skin" x={180} y={640} s={1.35} o="boss" dur={2} face={{ eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, blinks: [1.2] }} hold={HELMET("#F2F2F2")} handR={H_CUP} pose={mix(idle(t, 1), { r: armLoop(t, [[0, [[212, 440], [150, 520], [200, 520], [260, 470]]], [0.9, [[212, 440], [150, 450], [210, 380], [250, 330]]], [1.8, [[212, 440], [150, 520], [200, 520], [260, 470]]]]), l: W_GRIP })} />,
       ...CabOverlay({ t }), <Label x={290} y={200} w={500} size={70} text="ПЯТНИЦА" bg="#FFE45C" s={pop(t, 0.2, 9)} rot={-4} />] },
   // 36.08 smoke from his wheels
   { name: "U15", at: A.U15, scene: "mtn", p: C.U15, enter: "cut", cam: (t) => ({ s: 1.04, x: Math.sin(t * 40) * 3, y: 0 }),
     top: (t) => [<Boom x={220} y={240} text="ЗАПАХ ГАРИ" s={pop(t, 0.6, 9) * 0.9} col="#FF6A3A" rot={-4} size={96} />] },
   // 37.67 his pedal goes to the floor, coffee flies
   { name: "U16", at: A.U16, scene: "mtn", capY: 1260, p: C.U16, enter: "cut", cam: (t) => ({ s: 1.0, x: Math.sin(t * 50) * 6, y: 0 }),
-    top: (t) => t < 0.8 ? [<Pedal t={t} t0={0.05} t1={0.7} />] : [<Toon env="skin" x={180} y={560} s={1.35} o="boss" dur={2} face={{ eyes: "shock", brows: "up", mouth: "o", glasses: true, sweat: true }} hold={HELMET("#F2F2F2")} pose={mix(idle(t, 1), { r: HANDS_UP, l: W_GRIP, lean: -6 })} />,
+    top: (t) => t < 0.8 ? [<Pedal t={t} t0={0.05} t1={0.7} />] : [<Toon env="skin" x={180} y={640} s={1.35} o="boss" dur={2} face={{ eyes: "shock", brows: "up", mouth: "o", glasses: true, sweat: true }} hold={HELMET("#F2F2F2")} pose={mix(idle(t, 1), { r: HANDS_UP, l: W_GRIP, lean: -6 })} />,
       ...CabOverlay({ t, shake: 8 }), P_(`M${700 + (t - 0.8) * 300} ${600 - (t - 0.8) * 500} l60 0 l-10 80 l-40 0 Z`, { fill: "#F2F2EE", stroke: { width: 6, color: INK } }), <Boom x={220} y={240} text="ТОРМОЗ В ПОЛ!" s={pop(t, 0.8, 9)} col="#FFFFFF" rot={-5} size={90} />] },
   // 39.31 110 km/h; city ahead; 41.19 the ramp on the right
   { name: "U17", at: A.U17, scene: "mtn", p: C.U17, enter: "whip", cam: (t) => ({ s: 1.0, x: Math.sin(t * 50) * 5, y: Math.sin(t * 41) * 3 }),

@@ -174,7 +174,7 @@ function buildMtn() {
   return { scene, update: (P) => { const T = P.time || 0;
     sun.position.set((P.tx ?? 0) + 60, (P.ty ?? 0) + 90, (P.tz ?? 0) + 40); sun.target.position.set(P.tx ?? 0, P.ty ?? 0, P.tz ?? 0);
     F.visible = P.fm != null; if (F.visible) place(F, P.fm, P.fu, P.fsink || 0);
-    SV.visible = P.sm != null; if (SV.visible) place(SV, P.sm, P.su, P.ssink || 0, 2.0);
+    SV.visible = P.sm != null; if (SV.visible) { if (P.sm === "pt") { SV.position.set(P.spx, P.spy - (P.ssink || 0), P.spz); SV.rotation.set(0, P.syaw, 0); SV.userData.body.rotation.x = (P.ssink || 0) * 0.08; } else place(SV, P.sm, P.su, P.ssink || 0, 2.0); }
     DT.visible = P.dz != null; if (DT.visible) { const p = rampP(P.dz); DT.position.set(p[0], p[1], p[2]); DT.rotation.set(0, Math.atan2(-RD[0], -RD[2]), 0); DT.userData.bed.rotation.x = (P.tilt || 0) * 0.8; }
     for (const [veh, gl, spd] of [[F, P.fglow || 0, P.fspd || 0], [SV, P.sglow || 0, P.sspd || 0]]) for (const w of veh.userData.wheels) { w.userData.disc.material.emissiveIntensity = gl * 2.5; w.rotation.x = -T * spd * 3; }
     // smoke from wheels
