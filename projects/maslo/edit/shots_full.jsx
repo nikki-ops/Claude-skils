@@ -162,8 +162,8 @@ export const SHOTS = [
       <text x={26} y={890} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={34} color="#AAA4B4">просмотров</text></Phone>] },
   // 35.47 ...but not Vadik's: his reel has 12 views
   { name: "M15", at: A.M15, scene: "kitchen", p: C.M2, enter: "cut", blur: 10, cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => [VADIK(C.M2(t), [0.4, 0, -0.7], { soot: true, t, face: { eyes: "open", brows: "none", mouth: "flat", sweat: true, look: [0.5, 0.5] }, pose: mix(crouch(0.2), { r: HOLD, l: DOWN, lean: 6 }) })],
-    top: (t) => [<Phone x={520} y={260} s={0.75} rot={6}>
+    mid: (t) => [VADIK(C.M2(t), [-0.35, 0, -0.7], { soot: true, t, face: { eyes: "open", brows: "none", mouth: "flat", sweat: true, look: [0.5, 0.5] }, pose: mix(crouch(0.2), { r: HOLD, l: DOWN, lean: 6 }) })],
+    top: (t) => [<Phone x={560} y={520} s={0.62} rot={8}>
       <rect x={26} y={70} width={528} height={700} radius={36} fill="#5A4A40" /><text x={26} y={380} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={44} color="#FFFFFF">«ГОТОВЛЮ КАК ШЕФ»</text>
       <text x={26} y={800} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={80} color="#FF5A4A">12</text><text x={26} y={900} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={34} color="#AAA4B4">просмотров</text></Phone>] },
   // 37.19 the viral one: grandma puts the lid on, winks
