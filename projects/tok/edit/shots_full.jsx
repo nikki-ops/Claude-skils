@@ -140,7 +140,7 @@ export const SHOTS = [
   // 0.00 hook: Vadik zapped at the socket, hair on end
   { name: "M1", at: A.M1, scene: "flat", capY: 1700, p: C.M1, cam: (t) => ({ s: key([[0, 1.0], [3.8, 1.06]], t), x: Math.sin(t * 70) * 5, y: 0 }),
     mid: (t) => { const c = C.M1(t); return [VADIK(c, CH.v, { zap: true, t, seed: 1, handL: H_SWD }), ...Sparks(stand(c, CH.v[0], 0, CH.v[2], 1.7), t, 1)]; },
-    top: (t) => [<Label x={60} y={200} w={960} size={42} text="УДАРИЛО ТОКОМ — ЧТО ДЕЛАТЬ?" bg="#FFE45C" s={pop(t, 0.1, 9)} rot={-3} />, <Flash a={Math.floor(t * 30) % 6 === 0 ? 0.35 : 0} />] },
+    top: (t) => [<Label x={60} y={200} w={960} size={42} text="УДАРИЛО ТОКОМ — ЧТО ДЕЛАТЬ?" bg="#FFE45C" s={1} rot={-3} />, <Flash a={Math.floor(t * 30) % 6 === 0 ? 0.35 : 0} />] },
   // 3.88 Vadik films «Электрик за пять минут»
   { name: "M2", at: A.M2, scene: "flat", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => [VADIK(C.M2(t), CH.v, { face: { eyes: "happy", brows: "up", mouth: "talk", talk: [[0, 2.2]], look: [1, 0] }, handR: H_SWD, pose: mix(idle(t, 2), { r: armLoop(t, [[0, HOLD], [0.35, UPA], [0.7, HOLD]]), l: gesture(t, 1, ["wave", "hip", "point", "hip"]) }) })],
