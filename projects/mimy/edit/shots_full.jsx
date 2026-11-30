@@ -162,7 +162,7 @@ export const SHOTS = [
   // 28.80 «Угадай, кто…» — a mime at the main intersection, face just out of frame
   { name: "M12", at: A.M12, scene: "street", capY: 1700, p: C.M12, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M12(t); return [HID(c, [9.0, 0.18, -6.5], t, 0.8), MIME(c, [6.4, 0, 3.0], { chief: true, face: { ...MF, stache: true }, pose: mix(idle(t, 6), { r: armLoop(t, [[0, BOXL], [0.4, [[212, 440], [130, 440], [90, 360], [110, 280]]], [0.8, BOXL]]), l: armLoop(t + 0.2, [[0, BOXL], [0.4, UPA], [0.8, BOXL]]) }) })]; },
-    top: (t) => [<rect x={0} y={0} width={1080} height={key([[0, 0], [0.4, 1180]], t)} fill="#1E1418" />, <Label x={210} y={key([[0, 120], [0.4, 520]], t)} w={660} size={70} text="УГАДАЙ, КТО?" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
+    top: (t) => [<rect x={0} y={0} width={1080} height={1180} fill="#1E1418" />, <Label x={210} y={520} w={660} size={70} text="УГАДАЙ, КТО?" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
   // 31.87 loop: first frame
   { name: "M13", at: A.M13, scene: "street", capY: 1700, p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: () => { const c = C.M1(0); return [HID(c, [14.5, 0.18, -7.5], 0), DRV(c, [5.2, 0, 3.0], { face: { ...MF }, pose: angry(0) }), MIME(c, [6.9, 0, 3.2], { chief: true, flip: true, face: { ...MF, stache: true }, pose: mimic(0) })]; },
