@@ -86,7 +86,7 @@ export const C = {
   M5: (t) => ({ ...look([8.6, 1.5, 9.2 - t * 0.05], [8.4, 1.1, 2.4], 56), light: 0, c1: [lerp(-6, 9.5, cl(t / 0.9)), 1.4, 0] }),
   M6: (t) => ({ ...look([8.0, 2.4, 13.5 - t * 0.2], [8.0, 1.0, 3.5], 58), light: 0, c1: [9.5, 1.4, 0] }),
   M7: (t) => ({ ...look([8.6, 2.0, 13.0 - t * 0.1], [8.8, 1.1, 4.0], 52), light: 0, c1: [9.5, 1.4, 0] }),
-  M9: (t) => ({ ...look([0, 7.5 - t * 0.6, 20 - t * 0.8], [0, 0.6, -1.0], 55), light: 1, notraffic: 1 }),
+  M9: (t) => ({ ...look([12.5, 5.2 - t * 0.4, 9.6 - t * 0.35], [12.5, 0.6, -0.5], 62), light: 1, notraffic: 1 }),
   M11: (t) => ({ ...look([-3.6, 1.5, 1.1 + t * 0.06], [-4.4, 1.3, 5.2], 54), light: 1 }),
   M12: (t) => ({ ...look([6.3, 0.95, 5.8 - t * 0.12], [6.4, 1.25, 2.9], 46), light: 1, c1: [3.0, 1.4, 0] }),
 };
@@ -148,7 +148,7 @@ export const SHOTS = [
         <text x={270} y={190} width={520} fontFamily="Montserrat" fontWeight={800} fontSize={44} color="#FF6A5A">{t > 1.5 ? "не откупишь ✗" : ""}</text></frame>], "ЧТО СТРАШНЕЕ?") },
   // 19.59 first 20 mimes, then 400+: a street full of mimes
   { name: "M9", at: A.M9, scene: "street", p: C.M9, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M9(t), n = t < 1.57 ? 20 : 60; const pts = Array.from({ length: n }, (_, i) => { let x = ((i * 37) % 31) - 15 + Math.sin(i) * 0.6; if (Math.abs(x) < 5) x += x < 0 ? -5 : 5; return [x, 0.18, i % 2 ? 4.8 + (i % 5) * 0.7 : -4.8 - (i % 5) * 0.7]; });
+    mid: (t) => { const c = C.M9(t), n = t < 1.57 ? 20 : 70; const pts = Array.from({ length: n }, (_, i) => { let x = 6 + ((i * 37) % 31) / 31 * 13 + Math.sin(i) * 0.3; return [x, 0.18, -4.7 - (i % 6) * 0.75]; });
       return pts.sort((a, b) => a[2] - b[2]).map((p, i) => MIME(c, p, { k: 1, flip: i % 2 === 1, face: { eyes: ["happy", "open", "squint"][i % 3], brows: "up", mouth: ["grin", "o", "teeth"][i % 3] }, pose: mix(idle(t, i), { r: armLoop(t + i * 0.2, [[0, BOXL], [0.5, UPA], [1, BOXL]]), l: armLoop(t + i * 0.3, [[0, BOXL], [0.6, FIST], [1.2, BOXL]]) }) })); },
     top: (t) => [<Label x={290} y={220} w={500} size={110} text={t < 1.57 ? "20" : String(Math.round(key([[1.57, 20], [2.6, 400]], t))) + (t > 2.6 ? "+" : "")} bg="#FFE45C" s={1} rot={-3} />, <Label x={340} y={420} w={400} size={44} text="МИМОВ" bg="#FFFFFF" s={1} rot={2} />] },
   // 22.69 deaths on the roads: halved in ten years

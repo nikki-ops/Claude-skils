@@ -131,7 +131,7 @@ function buildStreet() {
     // main road: far lane drives -x, near lane +x (near lane only when no scripted car); both keep moving (they have green when L=1, slow crawl when red far from the zebra)
     TR.forEach((m, k) => { const lane = k % 2 ? 1 : -1, sp = m.userData.len > 5 ? 6 : 9 + (k % 3) * 2, off = k * 17.3;
       const x = ((((Tm * sp * (L > 0.5 ? 1 : 0.35) + off) % 140) + 140) % 140) - 70; const X = lane > 0 ? x : -x; m.position.set(X, 0, lane > 0 ? 1.6 : -2.6); m.rotation.y = lane > 0 ? 0 : Math.PI;
-      m.visible = !(lane > 0 && P.c1 && Math.abs(X - P.c1[0]) < 7) && !(Math.abs(X - 7) < 2.5 && L < 0.5) && !(Math.abs(X) < 5 && L < 0.5) && Math.hypot(X - P.cx, m.position.z - P.cz) > 7; if (NT && k % 2 === 1) m.visible = false; m.userData.wheels.forEach((w) => (w.rotation.z = -X * lane / 0.36)); });
+      m.visible = !(lane > 0 && P.c1 && Math.abs(X - P.c1[0]) < 7) && !(Math.abs(X - 7) < 2.5 && L < 0.5) && !(Math.abs(X) < 5 && L < 0.5) && Math.hypot(X - P.cx, m.position.z - P.cz) > 7; if (NT) m.visible = false; m.userData.wheels.forEach((w) => (w.rotation.z = -X * lane / 0.36)); });
     // side street (along z at x≈0): moves when the main light is red
     SIDE.forEach((m, k) => { const lane = k % 2 ? 1 : -1, z0 = ((((Tm * 9 * (L < 0.5 ? 1 : 0.15) + k * 23) % 90) + 90) % 90) - 45, Z = lane > 0 ? z0 : -z0;
       m.position.set(lane > 0 ? -2.0 : 2.0, 0, Z); m.rotation.y = lane > 0 ? -Math.PI / 2 : Math.PI / 2; m.visible = (Math.abs(Z) > 5.5 || L < 0.5) && Math.hypot(m.position.x - P.cx, Z - P.cz) > 7; if (NT) m.visible = false; m.userData.wheels.forEach((w) => (w.rotation.z = -Z * lane / 0.36)); });
