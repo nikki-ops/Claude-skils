@@ -95,21 +95,25 @@ const Card = (lines, title) => [<rect x={0} y={0} width={1080} height={1920} fil
   title ? <Label x={90} y={240} w={900} size={46} text={title} bg="#FFE45C" s={1} rot={-2} /> : null, ...lines];
 // easter egg: a tiny mime hidden somewhere in every 3D shot
 const HID = (c, P, t, k = 0.7) => MIME(c, P, { k, face: { eyes: "happy", brows: "up", mouth: "grin" }, pose: mix(idle(t, 9), { r: armLoop(t, [[0, BOXL], [0.5, UPA], [1, BOXL]]), l: BOXL }) });
+// background pedestrians walking on both sidewalks (skipped if behind the camera)
+const PEDS = (c, t) => [[-1, -6.6, 0], [1, -7.4, 1], [-1, -7.0, 2], [1, -6.4, 3], [-1, 6.8, 4], [1, 8.2, 5], [-1, 7.6, 6]].map(([d, z, i]) => {
+  if (z > 0 && c.cz > 9) return null; const x = ((((t * 1.3 * d + i * 9.7) % 60) + 60) % 60) - 30; const p = proj(c, x, 0.18, z); if (p.z < 1.5 || p.px < -300 || p.px > 1380) return null;
+  return EXT[i % EXT.length](c, [x, 0.18, z], { flip: d < 0, face: { eyes: "open", mouth: "flat", look: [d, 0] }, pose: mix(walk(t + i, 1.1, 0.8), { r: i % 3 === 0 ? HOLD : undefined }) }); }).filter(Boolean).sort((a, b) => 0);
 const CROWD = [[3.2, 0, 6.3], [4.3, 0, 7.4], [5.3, 0, 6.6], [6.4, 0, 7.6], [7.6, 0, 6.8], [8.7, 0, 7.8], [10.6, 0, 6.6], [11.8, 0, 7.6], [12.9, 0, 6.5]];
 
 export const SHOTS = [
   // 0.00 hook: a mime (moustache + toothpick = the chief cop!) mocks a yelling driver at the zebra
   { name: "M1", at: A.M1, scene: "street", capY: 1700, p: C.M1, cam: (t) => ({ s: key([[0, 1.0], [3.5, 1.05]], t), x: 0, y: 0 }),
-    mid: (t) => { const c = C.M1(t); return [HID(c, [14.5, 0.18, -7.5], t), DRV(c, [5.2, 0, 3.0], { face: { ...MF, talk: [[0, 3.5]], mouth: "talk" }, pose: angry(t) }), MIME(c, [6.9, 0, 3.2], { chief: true, flip: true, face: { ...MF, stache: true }, pose: mimic(t) })]; },
+    mid: (t) => { const c = C.M1(t); return [...PEDS(c, t), HID(c, [14.5, 0.18, -7.5], t), DRV(c, [5.2, 0, 3.0], { face: { ...MF, talk: [[0, 3.5]], mouth: "talk" }, pose: angry(t) }), MIME(c, [6.9, 0, 3.2], { chief: true, flip: true, face: { ...MF, stache: true }, pose: mimic(t) })]; },
     top: (t) => [<Label x={60} y={200} w={980} size={36} text="МЭР УВОЛИЛ ГАИШНИКОВ — НАНЯЛ МИМОВ" bg="#FFE45C" s={1} rot={-3} />] },
   // 3.52 the cops took bribes, drivers did what they wanted
   { name: "M2", at: A.M2, scene: "street", p: C.M2, enter: "whip", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M2(t); return [HID(c, [-3.5, 3.52, -9.5], t, 0.8), DRV(c, [2.4, 0, 3.0], { flip: true, face: { eyes: "open", brows: "flat", mouth: "flat", look: [-1, 0] }, handR: t < 1.0 ? H_CASH : [], pose: mix(idle(t, 1), { r: armSeq(t, [[0, HOLD], [0.6, REACH]]), l: HIPS }) }),
+    mid: (t) => { const c = C.M2(t); return [...PEDS(c, t), HID(c, [-3.5, 3.52, -9.5], t, 0.8), DRV(c, [2.4, 0, 3.0], { flip: true, face: { eyes: "open", brows: "flat", mouth: "flat", look: [-1, 0] }, handR: t < 1.0 ? H_CASH : [], pose: mix(idle(t, 1), { r: armSeq(t, [[0, HOLD], [0.6, REACH]]), l: HIPS }) }),
       COP(c, [1.2, 0, 3.4], { face: { eyes: "smug", brows: "smug", mouth: "grin", stache: true, look: [1, 0] }, handR: t > 1.0 ? H_CASH : [], pose: mix(idle(t, 2), { r: armSeq(t, [[0.6, HOLD], [1.0, REACH], [1.5, [[212, 440], [170, 420], [220, 350], [280, 330]]]]), l: HIPS }) })]; },
     top: (t) => [<Label x={300} y={200} w={480} size={60} text="ВЗЯТКА" bg="#8FD06A" s={pop(t, 0.6, 9)} rot={-3} />, <Boom x={180} y={1450} text="ВЖУХ!" s={pop(t, 1.7, 9)} col="#FFFFFF" rot={5} size={110} />] },
   // 6.34 «Мимы? Тебя засмеют!» — the chief cop laughs at the mayor
   { name: "M3", at: A.M3, scene: "street", p: C.M3, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [2.8, 1.05]], t), x: 0, y: 0 }),
-    mid: (t) => { const c = C.M3(t); return [HID(c, [-8.4, 0.18, 8.6], t, 0.75), MAYOR(c, [-5.3, 0, 5.0], { face: { eyes: "smug", brows: "flat", mouth: "smirk", glasses: true, look: [1, 0] }, pose: mix(idle(t, 3), { r: HOLD, l: HIPS }) }),
+    mid: (t) => { const c = C.M3(t); return [...PEDS(c, t), HID(c, [-8.4, 0.18, 8.6], t, 0.75), MAYOR(c, [-5.3, 0, 5.0], { face: { eyes: "smug", brows: "flat", mouth: "smirk", glasses: true, look: [1, 0] }, pose: mix(idle(t, 3), { r: HOLD, l: HIPS }) }),
       COP(c, [-3.6, 0, 5.1], { flip: true, face: t < 1.6 ? { eyes: "open", brows: "up", mouth: "talk", talk: [[0, 1.6]], stache: true, look: [-1, 0] } : { eyes: "happy", brows: "up", mouth: "grin", stache: true }, pose: t < 1.6 ? mix(idle(t, 2), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 2) })]; },
     top: (t) => [<Boom x={150} y={220} text="МИМЫ?!" s={pop(t, 0.05, 9)} col="#FFFFFF" rot={-5} size={110} w={780} />, <Boom x={150} y={1420} text="ХА-ХА-ХА!" s={pop(t, 1.78, 9)} col="#FFE45C" rot={4} size={110} w={780} />] },
   // 9.19 but mimes didn't fine anybody
@@ -118,18 +122,18 @@ export const SHOTS = [
     top: (t) => [<Label x={170} y={220} w={740} size={56} text="НИКАКИХ ШТРАФОВ" bg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-2} />, t > 0.6 ? <Boom x={150} y={430} text="ХРЯСЬ" s={pop(t, 0.6, 9)} col="#FF6A5A" rot={6} size={90} w={780} /> : null] },
   // 10.51 a car runs the red — the mime walks next to the driver copying him
   { name: "M5", at: A.M5, scene: "street", p: C.M5, enter: "cut", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M5(t); if (t < 1.0) return [HID(c, [3.0, 3.52, -9.5], t, 0.8)]; const w = along(t, 1.0, 2.9, [10.5, 0, 3.0], [8.0, 0, 3.0]), m = along(t, 1.0, 2.9, [11.6, 0, 3.4], [9.1, 0, 3.4]);
-      return [HID(c, [3.0, 3.52, -9.5], t, 0.8), DRV(c, w, { flip: true, face: { ...MF, look: [-1, 0] }, pose: w[3] ? mix(walk(t, 1.6, 0.9), { r: FIST }) : angry(t) }), MIME(c, m, { flip: true, face: { ...MF }, pose: m[3] ? mix(walk(t, 1.6, 1.3), { r: FIST, lean: 12 }) : mimic(t) })]; },
+    mid: (t) => { const c = C.M5(t); if (t < 1.0) return [...PEDS(c, t), HID(c, [3.0, 3.52, -9.5], t, 0.8)]; const w = along(t, 1.0, 2.9, [10.5, 0, 3.0], [8.0, 0, 3.0]), m = along(t, 1.0, 2.9, [11.6, 0, 3.4], [9.1, 0, 3.4]);
+      return [...PEDS(c, t), HID(c, [3.0, 3.52, -9.5], t, 0.8), DRV(c, w, { flip: true, face: { ...MF, look: [-1, 0] }, pose: w[3] ? mix(walk(t, 1.6, 0.9), { r: FIST }) : angry(t) }), MIME(c, m, { flip: true, face: { ...MF }, pose: m[3] ? mix(walk(t, 1.6, 1.3), { r: FIST, lean: 12 }) : mimic(t) })]; },
     top: (t) => [<Label x={290} y={200} w={500} size={60} text="НА КРАСНЫЙ" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 0.2, 9)} rot={-3} />] },
   // 13.45 in front of the whole street
   { name: "M6", at: A.M6, scene: "street", p: C.M6, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M6(t); return [HID(c, [15.5, 0.18, -6.8], t, 0.8), DRV(c, [8.0, 0, 3.0], { face: MF, pose: angry(t) }), MIME(c, [9.2, 0, 3.4], { flip: true, face: MF, pose: mimic(t) }),
+    mid: (t) => { const c = C.M6(t); return [...PEDS(c, t), HID(c, [15.5, 0.18, -6.8], t, 0.8), DRV(c, [8.0, 0, 3.0], { face: MF, pose: angry(t) }), MIME(c, [9.2, 0, 3.4], { flip: true, face: MF, pose: mimic(t) }),
       ...CROWD.map((p, i) => EXT[i % EXT.length](c, p, { flip: p[0] > 8.6, face: { eyes: "happy", mouth: "grin", look: [p[0] > 8.6 ? -1 : 1, 0.5] }, pose: mix(idle(t, i), { r: i % 2 ? [[212, 440], [130, 440], [70, 420], [10, 400]] : HIPS, l: HIPS }) }))]; },
     top: (t) => [<Label x={150} y={200} w={780} size={50} text="НА ГЛАЗАХ У ВСЕХ" bg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-2} />] },
   // 14.87 people clap the mimes and boo the drivers
   { name: "M7", at: A.M7, scene: "street", p: C.M7, enter: "cut", cam: (t) => ({ s: 1.0, x: Math.sin(t * 40) * 3, y: 0 }),
     mid: (t) => { const c = C.M7(t); const crowd = [[6.5, 0, 6.6], [7.1, 0, 7.8], [10.3, 0, 6.4], [10.8, 0, 7.6], [5.9, 0, 8.4], [11.4, 0, 7.0]].map((p, i) => [p, i]).sort((a, b) => a[0][2] - b[0][2]);
-      return [HID(c, [13.5, 3.52, -9.5], t, 0.8), DRV(c, [8.0, 0, 3.0], { tint: "#E89090", face: { eyes: "open", brows: "up", mouth: "flat", sweat: true }, pose: mix(crouch(0.35), { r: DOWN, l: DOWN, lean: 6 }) }), MIME(c, [9.2, 0, 3.4], { flip: true, face: { eyes: "happy", brows: "up", mouth: "grin" }, pose: mix(idle(t, 5), { r: UPA, l: [[212, 440], [150, 470], [100, 520], [60, 560]] }) }),
+      return [...PEDS(c, t), HID(c, [13.5, 3.52, -9.5], t, 0.8), DRV(c, [8.0, 0, 3.0], { tint: "#E89090", face: { eyes: "open", brows: "up", mouth: "flat", sweat: true }, pose: mix(crouch(0.35), { r: DOWN, l: DOWN, lean: 6 }) }), MIME(c, [9.2, 0, 3.4], { flip: true, face: { eyes: "happy", brows: "up", mouth: "grin" }, pose: mix(idle(t, 5), { r: UPA, l: [[212, 440], [150, 470], [100, 520], [60, 560]] }) }),
         ...crowd.map(([p, i]) => EXT[(i + 3) % EXT.length](c, p, { flip: p[0] > 9, face: i % 2 ? { eyes: "happy", mouth: "grin" } : { eyes: "squint", brows: "angry", mouth: "o" }, pose: i % 2 ? clapping(t, i) : booing(t, i) }))]; },
     top: (t) => [<Boom x={150} y={200} text="👏 БРАВО!" s={pop(t, 0.2, 9)} col="#8FD06A" rot={-4} size={100} w={780} />, <Boom x={200} y={1430} text="БУУУУ!" s={pop(t, 0.95, 9)} col="#FF5A4A" rot={5} size={110} w={700} />] },
   // 17.19 card: a fine can be bought off — shame can't
@@ -156,16 +160,16 @@ export const SHOTS = [
       u > 0.95 ? <Label x={300} y={480} w={480} size={84} text="−50%" bg="#8FD06A" s={pop(t, 2.3, 9)} rot={-4} /> : null], "СМЕРТЕЙ НА ДОРОГАХ"); } },
   // 25.37 the mayor's offer to the chief cop: quit — or become a mime
   { name: "M11", at: A.M11, scene: "street", p: C.M11, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [3.4, 1.06]], t), x: 0, y: 0 }),
-    mid: (t) => { const c = C.M11(t); return [HID(c, [-8.4, 0.18, 8.6], t, 0.75), MAYOR(c, [-5.3, 0, 5.0], { face: { eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, look: [1, 0] }, handR: H_BOOK, pose: mix(idle(t, 3), { r: REACH, l: HIPS }) }),
+    mid: (t) => { const c = C.M11(t); return [...PEDS(c, t), HID(c, [-8.4, 0.18, 8.6], t, 0.75), MAYOR(c, [-5.3, 0, 5.0], { face: { eyes: "smug", brows: "smug", mouth: "smirk", glasses: true, look: [1, 0] }, handR: H_BOOK, pose: mix(idle(t, 3), { r: REACH, l: HIPS }) }),
       COP(c, [-3.6, 0, 5.1], { flip: true, face: { eyes: "shock", brows: "up", mouth: "o", sweat: true, stache: true, look: [-1, 0] }, pose: mix(idle(t, 2), { r: DOWN, l: DOWN, lean: -6 }) })]; },
     top: (t) => [<Label x={110} y={240} w={420} size={46} text="УВОЛИТЬСЯ" bg="#FFFFFF" s={pop(t, 1.9, 9)} rot={-4} />, <Label x={560} y={240} w={420} size={46} text="В МИМЫ" bg={t > 3.1 ? "#FFE45C" : "#FFFFFF"} s={pop(t, 2.9, 9) * (t > 3.1 ? 1.12 : 1)} rot={4} />] },
   // 28.80 «Угадай, кто…» — a mime at the main intersection, face just out of frame
   { name: "M12", at: A.M12, scene: "street", capY: 1700, p: C.M12, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M12(t); return [HID(c, [9.0, 0.18, -6.5], t, 0.8), MIME(c, [6.4, 0, 3.0], { chief: true, face: { ...MF, stache: true }, pose: mix(idle(t, 6), { r: armLoop(t, [[0, BOXL], [0.4, [[212, 440], [130, 440], [90, 360], [110, 280]]], [0.8, BOXL]]), l: armLoop(t + 0.2, [[0, BOXL], [0.4, UPA], [0.8, BOXL]]) }) })]; },
+    mid: (t) => { const c = C.M12(t); return [...PEDS(c, t), HID(c, [9.0, 0.18, -6.5], t, 0.8), MIME(c, [6.4, 0, 3.0], { chief: true, face: { ...MF, stache: true }, pose: mix(idle(t, 6), { r: armLoop(t, [[0, BOXL], [0.4, [[212, 440], [130, 440], [90, 360], [110, 280]]], [0.8, BOXL]]), l: armLoop(t + 0.2, [[0, BOXL], [0.4, UPA], [0.8, BOXL]]) }) })]; },
     top: (t) => [<rect x={0} y={0} width={1080} height={1180} fill="#1E1418" />, <Label x={210} y={520} w={660} size={70} text="УГАДАЙ, КТО?" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
   // 31.87 loop: first frame
   { name: "M13", at: A.M13, scene: "street", capY: 1700, p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: () => { const c = C.M1(0); return [HID(c, [14.5, 0.18, -7.5], 0), DRV(c, [5.2, 0, 3.0], { face: { ...MF }, pose: angry(0) }), MIME(c, [6.9, 0, 3.2], { chief: true, flip: true, face: { ...MF, stache: true }, pose: mimic(0) })]; },
+    mid: () => { const c = C.M1(0); return [...PEDS(c, 0), HID(c, [14.5, 0.18, -7.5], 0), DRV(c, [5.2, 0, 3.0], { face: { ...MF }, pose: angry(0) }), MIME(c, [6.9, 0, 3.2], { chief: true, flip: true, face: { ...MF, stache: true }, pose: mimic(0) })]; },
     top: () => [<Label x={60} y={200} w={980} size={36} text="МЭР УВОЛИЛ ГАИШНИКОВ — НАНЯЛ МИМОВ" bg="#FFE45C" s={1} rot={-3} />] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
