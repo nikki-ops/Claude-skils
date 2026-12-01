@@ -1,0 +1,3 @@
+# ghost — text (Dipper, v4, speed 1.1). Approved («Делаем»).
+
+Four soldiers picked up a tank — and carried it away. In 1944, the U.S. Army had a secret unit: artists, designers, sound engineers. Their weapons? Inflatable tanks. Rubber trucks. Speakers blasting engine noise all night. The enemy general laughed: "Tanks don't appear out of nowhere." Then his scouts spotted a whole armored division — right where there was none. He moved his troops. The real army struck somewhere else. The Ghost Army pulled this off more than twenty times. And the two farmers who saw four soldiers lift a tank? They were told: "Americans are very strong."
