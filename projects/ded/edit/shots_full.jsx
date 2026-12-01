@@ -63,7 +63,7 @@ const Sms = ({ y, text, s = 1, col = "#E8E8EE" }) => (s <= 0.01 ? null : <frame 
 
 const A = { M1: 0, M2: 3.49, M3: 6.49, M4: 8.69, M5: 11.98, M6: 13.49, M7: 16.57, M8: 18.8, M9: 23.31, M10: 25.29, M11: 28.13, M12: 31.37, M13: 32.98 };
 export const T = 33.18;
-export const CAP_Y = 1330;
+export const CAP_Y = 1730;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
 const DEDP = [-2.5, 0, -2.3];
@@ -95,7 +95,7 @@ export const SHOTS = [
     top: (t) => [<rect x={0} y={0} width={1080} height={1920} fill="#0B1030" />, ...Array.from({ length: 60 }, (_, i) => P_(circ((i * 173) % 1080, (i * 331) % 1920, 3, 3), { fill: "#FFFFFF", opacity: 0.7 })),
       P_(circ(540, 1000, 330, 330), { fill: "#3A88C0", stroke: { width: 10, color: "#9FE4FF" } }), P_("M330 860 C400 820 470 900 520 860 C560 830 600 900 650 880 M300 1100 C380 1060 460 1140 560 1100 M600 1180 C660 1150 720 1200 760 1160", { stroke: { width: 40, color: "#5FA048", cap: "round" } }),
       ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2 + t * 0.4, x = 540 + Math.cos(a) * 340, y = 1000 + Math.sin(a) * 340; return P_(`M${x} ${y} L${540 + Math.cos(a) * 760} ${1000 + Math.sin(a) * 760}`, { stroke: { width: 16, color: "#9AFFD0", cap: "round" }, opacity: 0.6 }); }),
-      <Label x={130} y={240} w={820} size={86} text={Math.round(key([[0, 0], [1.7, 8000000000]], t)).toLocaleString("ru-RU").replace(/,/g, " ")} bg="#FFE45C" s={1} rot={-2} />, <Label x={290} y={1500} w={500} size={54} text="ЗА 1 МИНУТУ" bg="#FFFFFF" s={pop(t, 1.0, 9)} rot={3} />] },
+      <Label x={130} y={240} w={820} size={86} text={Math.round(key([[0, 0], [1.7, 8000000000]], t)).toLocaleString("ru-RU").replace(/,/g, " ")} bg="#FFE45C" s={1} rot={-2} />, <Label x={290} y={1480} w={500} size={54} text="ЗА 1 МИНУТУ" bg="#FFFFFF" s={pop(t, 1.0, 9)} rot={3} />] },
   // 8.69 that morning the grandson laughed: «Дед, ну возьми трубку!»
   { name: "M4", at: A.M4, scene: "yard", p: C.M4, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M4(t); return [DED(c, DEDP, { sit: true, face: { eyes: "smug", brows: "flat", mouth: "flat", glasses: true, look: [1, 0] }, handR: H_RING(t), pose: { l: HOLD, r: HOLD } }), VNUK(c, [-1.2, 0, -1.9], { flip: true, face: t < 2.3 ? { eyes: "happy", brows: "up", mouth: "talk", talk: [[0, 2.3]] } : { eyes: "happy", brows: "up", mouth: "grin" }, pose: t < 2.3 ? mix(idle(t, 2), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 2) })]; },
@@ -120,11 +120,11 @@ export const SHOTS = [
   // 23.31 grandpa mutes the phone and goes to his garden
   { name: "M9", at: A.M9, scene: "yard", p: C.M9, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M9(t), w = along(t, 0, 1.0, [4.4, 0, 1.0], [5.2, 0, 2.4]); return [DED(c, w, { face: { eyes: "happy", brows: "flat", mouth: "smirk", glasses: true }, handR: H_CAN, pose: w[3] ? mix(walk(t, 0.8, 0.5), { r: HOLD }) : mix(idle(t, 2), { r: armLoop(t, [[0, WATER], [0.6, HOLD], [1.2, WATER]]), l: HIPS }) })]; },
-    top: (t) => [<Label x={250} y={200} w={580} size={56} text="ЗВУК ВЫКЛ." bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={290} y={1560} w={500} size={54} text="ОГОРОД" bg="#8FD06A" s={pop(t, 1.3, 9)} rot={2} />] },
+    top: (t) => [<Label x={250} y={200} w={580} size={56} text="ЗВУК ВЫКЛ." bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={290} y={1480} w={500} size={54} text="ОГОРОД" bg="#8FD06A" s={pop(t, 1.3, 9)} rot={2} />] },
   // 25.29 a week later the aliens give up and return everyone
   { name: "M10", at: A.M10, scene: "yard", p: C.M10, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M10(t); return [...ringPeople(c, t, cl(1 - t / 1.8)), DED(c, DEDP, { sit: true, face: { eyes: "smug", brows: "flat", mouth: "flat", glasses: true }, pose: { l: HOLD, r: HOLD } })]; },
-    top: (t) => [<Label x={190} y={200} w={700} size={56} text="ЧЕРЕЗ НЕДЕЛЮ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={140} y={1560} w={800} size={50} text="ПРИШЕЛЬЦЫ СДАЛИСЬ" bg="#FFE45C" s={pop(t, 0.8, 9)} rot={2} />] },
+    top: (t) => [<Label x={190} y={200} w={700} size={56} text="ЧЕРЕЗ НЕДЕЛЮ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={140} y={1480} w={800} size={50} text="ПРИШЕЛЬЦЫ СДАЛИСЬ" bg="#FFE45C" s={pop(t, 0.8, 9)} rot={2} />] },
   // 28.13 SMS: «Земля, спасибо, что вы есть»
   { name: "M11", at: A.M11, scene: "yard", p: C.M12, enter: "cut", blur: 12, cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => [<Phone x={240} y={300} s={1} rot={-2}><text x={26} y={110} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={40} color="#1E1418">Незнакомый номер</text><Sms y={240} text="Земля, спасибо, что вы есть" s={pop(t, 0.3, 9)} col="#D8F4D0" /></Phone>] },

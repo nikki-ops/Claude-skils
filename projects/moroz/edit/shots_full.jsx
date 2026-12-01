@@ -75,7 +75,7 @@ const Thermal = (c, pts = [], label = "ТЕПЛОВИЗОР") => [<rect x={0} y=
 
 const A = { M1: 0, M2: 3.4, M3: 5.49, M4: 8.19, M5: 10.86, M6: 12.8, M7: 16.74, M8: 19.21, M9: 21.84, M10: 24.34, M11: 26.41, M12: 27.87, M13: 31.39, M14: 32.85, M15: 35.29 };
 export const T = 35.49;
-export const CAP_Y = 1330;
+export const CAP_Y = 1730;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
 const EX = -30;
@@ -92,8 +92,8 @@ export const C = {
   M8: (t) => ({ ...look([12.5, 1.5, 2.6 - t * 0.05], [15.4, 1.0, -0.4], 56), frost: 1 }),
   M9: (t) => ({ ...look([EX, 12, 24 - t * 0.6], [EX, 1, -6], 60), ufo: [EX - 6 + t * 4, 9, 6, 1.3] }),
   M11: (t) => ({ ...look([EX + 1, 2.0, 9 - t * 0.2], [EX, 4.5, -2], 62), ufo2: [EX, key([[0, 30], [1.3, 10]], t), -3, 1.8] }),
-  M12: (t) => ({ ...look([EX + 1.0, 2.4, 12 - t * 0.12], [EX - 0.6, 2.0, -1], 62), ufo2: [EX, 10, -3, 1.8] }),
-  M13: (t) => ({ ...look([EX + 2.2, 1.5, 6.0], [EX + 2.2, 1.2, 2], 56), ufo2: [EX, 10, -3, 1.8] }),
+  M12: (t) => ({ ...look([EX + 1.0, 2.4, 12 - t * 0.12], [EX - 0.6, 2.0, -1], 62), ufo2: [EX, 13, -6, 1.6] }),
+  M13: (t) => ({ ...look([EX + 2.2, 1.5, 6.0], [EX + 2.2, 1.2, 2], 56) }),
   M14: (t) => ({ ...look([EX, 1.6, 6.0 - t * 0.12], [EX, 2.6, 0], 60), ufo: [EX, 6.2, -3, 1.1] }),
 };
 const frozenCrowd = (c, t) => CROWDF.map((p, i) => [p, i]).sort((a, b) => a[0][2] - b[0][2]).map(([p, i]) => EXT[i % EXT.length](c, p, { frost: true, tint: ICE, face: { eyes: ["squint", "open", "squint", "smug"][i % 4], brows: "up", mouth: ["teeth", "o", "flat", "teeth"][i % 4] }, handR: i % 4 === 1 ? H_PEL : [], pose: mix(idle(t * 3, i), { r: HUG, l: HUG, bob: Math.sin(t * 40 + i) * 3 }) }));
@@ -110,7 +110,7 @@ export const SHOTS = [
   // 5.49 commander Zorg's scanner
   { name: "M3", at: A.M3, scene: "market", p: C.M3, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => [ZORG(C.M3(t), [EX - 1, 0, 1.0], { handR: H_SCAN, face: { eyes: "smug", brows: "angry", mouth: "grin", look: [1, 0] }, pose: mix(idle(t, 1), { r: armLoop(t, [[0, SHOW], [0.5, REACH], [1.0, SHOW]]), l: HIPS }) })],
-    top: (t) => [<Label x={170} y={200} w={740} size={56} text="КОМАНДИР ЗОРГ" bg="#8FE08A" s={pop(t, 0.1, 9)} rot={-3} />, <Label x={260} y={1560} w={560} size={48} text="СКАНЕР: 1 КМ" bg="#FFFFFF" s={pop(t, 1.0, 9)} rot={2} />] },
+    top: (t) => [<Label x={170} y={200} w={740} size={56} text="КОМАНДИР ЗОРГ" bg="#8FE08A" s={pop(t, 0.1, 9)} rot={-3} />, <Label x={260} y={1480} w={560} size={48} text="СКАНЕР: 1 КМ" bg="#FFFFFF" s={pop(t, 1.0, 9)} rot={2} />] },
   // 8.19 «Земляне, вам негде спрятаться!»
   { name: "M4", at: A.M4, scene: "market", p: C.M3, enter: "cut", cam: (t) => ({ s: 1.08, x: 0, y: 0 }),
     mid: (t) => [ZORG(C.M3(t + 2.7), [EX - 1, 0, 1.0], { handR: H_SCAN, face: t < 1.9 ? { eyes: "smug", brows: "angry", mouth: "talk", talk: [[0, 1.9]] } : { eyes: "happy", brows: "up", mouth: "grin" }, pose: t < 1.9 ? mix(idle(t, 1), { r: SHOW, l: gesture(t, 1, ["point", "up", "point"]) }) : laughPose(t, 1) })],
@@ -118,7 +118,7 @@ export const SHOTS = [
   // 10.86 but Lyokha worked as a loader at «Копеечка»
   { name: "M5", at: A.M5, scene: "market", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => [LYOHA(C.M5(t), along(t, 0, 1.6, [0.8, 0, 1.2], [2.6, 0, 0.4]), { handR: H_BOX, face: { eyes: "smug", brows: "up", mouth: "smirk", look: [1, 0] }, pose: mix(walk(t, 1, 0.6), { r: HOLD, l: HOLD }) })],
-    top: (t) => [<Label x={290} y={200} w={500} size={60} text="ЛЁХА" bg="#F29A3A" fg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-3} />, <Label x={290} y={1560} w={500} size={52} text="ГРУЗЧИК" bg="#FFFFFF" s={pop(t, 0.9, 9)} rot={2} />] },
+    top: (t) => [<Label x={290} y={200} w={500} size={60} text="ЛЁХА" bg="#F29A3A" fg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-3} />, <Label x={290} y={1480} w={500} size={52} text="ГРУЗЧИК" bg="#FFFFFF" s={pop(t, 0.9, 9)} rot={2} />] },
   // 12.80 he knew: −20 in the freezer; the scanner sees only dumplings
   { name: "M6", at: A.M6, scene: "market", p: C.M6, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => [LYOHA(C.M6(t), [14.6, 0, 0.6], { face: { eyes: "smug", brows: "up", mouth: "smirk", look: [1, 0] }, pose: mix(idle(t, 2), { r: armSeq(t, [[0, HOLD], [0.8, REACH]]), l: [[212, 440], [150, 380], [150, 300], [170, 220]] }) })],
@@ -126,7 +126,7 @@ export const SHOTS = [
   // 16.74 he brought the whole entrance, then the whole district
   { name: "M7", at: A.M7, scene: "market", p: C.M7, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M7(t), n = Math.round(key([[0, 6], [2.4, 16]], t)); return Array.from({ length: n }, (_, i) => { const u = ((t * 0.35 + i * 0.09) % 1), p = [EX + 7 - u * 7, 0, 6 - u * 9]; return [p, i]; }).sort((a, b) => a[0][2] - b[0][2]).map(([p, i]) => i === 0 ? LYOHA(c, p, { flip: true, pose: mix(walk(t, 1.2, 0.7), { r: CHEER }) }) : EXT[i % EXT.length](c, p, { flip: true, face: { eyes: "open", brows: "up", mouth: "o" }, pose: walk(t + i * 0.3, 1.2, 0.7) })); },
-    top: (t) => [<Label x={190} y={200} w={700} size={56} text={t < 0.8 ? "ВЕСЬ ПОДЪЕЗД" : "ВЕСЬ РАЙОН"} bg="#FFE45C" s={1} rot={-3} />, <Label x={340} y={1560} w={400} size={90} text={String(Math.round(key([[0, 20], [2.4, 300]], t)))} bg="#FFFFFF" s={1} rot={3} />] },
+    top: (t) => [<Label x={190} y={200} w={700} size={56} text={t < 0.8 ? "ВЕСЬ ПОДЪЕЗД" : "ВЕСЬ РАЙОН"} bg="#FFE45C" s={1} rot={-3} />, <Label x={340} y={1480} w={400} size={90} text={String(Math.round(key([[0, 20], [2.4, 300]], t)))} bg="#FFFFFF" s={1} rot={3} />] },
   // 19.21 granny Zina brought a thermos — it stayed outside
   { name: "M8", at: A.M8, scene: "market", p: C.M8, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M8(t), out = t > 1.3; return [ZINA(c, along(t, 1.3, 2.3, [13.6, 0, 0.8], [16.6, 0, -0.4]), { handR: out ? [] : H_THERMOS, face: out ? { eyes: "smug", brows: "flat", mouth: "smirk", glasses: true } : { eyes: "open", brows: "up", mouth: "o", glasses: true, look: [1, 0] }, pose: out ? walk(t, 0.9, 0.5) : mix(idle(t, 2), { r: HOLD, l: HIPS }) }),
@@ -134,7 +134,7 @@ export const SHOTS = [
     top: (t) => [<Label x={190} y={200} w={700} size={56} text="БАБУШКА ЗИНА" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Boom x={190} y={1420} text="ТЕРМОС — НЕЛЬЗЯ!" s={pop(t, 0.6, 1.4)} col="#FF5A4A" rot={-4} size={80} w={720} />] },
   // 21.84 Zorg flies over the city: not a single warm spot
   { name: "M9", at: A.M9, scene: "market", p: C.M9, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    top: (t) => [...Thermal(C.M9(t), [[EX - 4, 0.0, -4.6]], "ТЕПЛОВИЗОР"), <Label x={190} y={1000} w={700} size={70} text="0 ЛЮДЕЙ" bg="#9FE4FF" s={pop(t, 1.0, 9)} rot={-2} />, <Label x={240} y={1560} w={600} size={44} text="(1 ТЕРМОС)" bg="#FFFFFF" s={pop(t, 1.8, 9)} rot={2} />] },
+    top: (t) => [...Thermal(C.M9(t), [[EX - 4, 0.0, -4.6]], "ТЕПЛОВИЗОР"), <Label x={190} y={1000} w={700} size={70} text="0 ЛЮДЕЙ" bg="#9FE4FF" s={pop(t, 1.0, 9)} rot={-2} />, <Label x={240} y={1480} w={600} size={44} text="(1 ТЕРМОС)" bg="#FFFFFF" s={pop(t, 1.8, 9)} rot={2} />] },
   // 24.34 «Земля пуста!» — he reports to the emperor
   { name: "M10", at: A.M10, scene: "market", p: C.M3, enter: "cut", cam: () => ({ s: 1.06, x: 0, y: 0 }),
     mid: (t) => [ZORG(C.M3(t + 4), [EX - 1, 0, 1.0], { handR: H_COMM, face: { eyes: "happy", brows: "up", mouth: "talk", talk: [[0, 1.6]] }, pose: mix(idle(t, 1), { r: [[212, 440], [150, 400], [140, 320], [160, 262]], l: CHEER }) })],
@@ -147,7 +147,7 @@ export const SHOTS = [
   { name: "M12", at: A.M12, scene: "market", p: C.M12, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M12(t), n = Math.round(key([[0.2, 1], [2.0, 12]], t)); return [EMP(c, [EX - 2.6, 0, 4.0], { flip: false, face: { eyes: "shock", brows: "up", mouth: "o" }, pose: mix(idle(t, 5), { r: UPA, l: UPA }) }), ZORG(c, [EX - 1.2, 0, 5.4], { face: { eyes: "shock", brows: "up", mouth: "o", sweat: true }, pose: mix(idle(t, 1), { r: DOWN, l: DOWN }) }),
       ...Array.from({ length: n }, (_, i) => [[EX + 0.5 + (i % 4) * 1.1, 0, -3.6 + Math.floor(i / 4) * 1.4 + Math.min(1, t * 0.6) * 1.5], i]).sort((a, b) => a[0][2] - b[0][2]).map(([p, i]) => i === 0 ? LYOHA(c, p, { frost: true, tint: ICE, flip: true, handR: H_PEL, face: { eyes: "smug", brows: "up", mouth: "grin" }, pose: mix(idle(t, 9), { r: SHOW, l: CHEER }) }) : EXT[i % EXT.length](c, p, { frost: true, tint: ICE, flip: true, handR: i % 3 === 0 ? H_PEL : [], face: { eyes: "happy", brows: "up", mouth: "grin" }, pose: mix(idle(t, i), { r: i % 3 === 0 ? SHOW : CHEER, l: HIPS }) }))]; },
-    top: (t) => [<Boom x={190} y={220} text="СЮРПРИЗ!" s={pop(t, 0.3, 9)} col="#9FE4FF" rot={-4} size={120} w={700} />, <Label x={90} y={1560} w={900} size={40} text="300 ЧЕЛОВЕК В ИНЕЕ С ПЕЛЬМЕНЯМИ" bg="#FFFFFF" s={pop(t, 1.6, 9)} rot={2} />] },
+    top: (t) => [<Boom x={190} y={220} text="СЮРПРИЗ!" s={pop(t, 0.3, 9)} col="#9FE4FF" rot={-4} size={120} w={700} />, <Label x={90} y={1480} w={900} size={40} text="300 ЧЕЛОВЕК В ИНЕЕ С ПЕЛЬМЕНЯМИ" bg="#FFFFFF" s={pop(t, 1.6, 9)} rot={2} />] },
   // 31.39 Zorg demoted to cleaner
   { name: "M13", at: A.M13, scene: "market", p: C.M13, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
     mid: (t) => [ZORG(C.M13(t), [EX + 2.2, 0, 2.2], { handR: H_MOP, tint: GREEN, face: { eyes: "open", brows: "sad", mouth: "flat", sweat: true }, pose: mix(idle(t, 1), { r: armLoop(t, [[0, REACH], [0.4, HOLD], [0.8, REACH]]), l: HOLD, lean: 8 }) })],
@@ -155,7 +155,7 @@ export const SHOTS = [
   // 32.85 a week later he came back. With a new scanner…
   { name: "M14", at: A.M14, scene: "market", p: C.M14, enter: "whip", cam: (t) => ({ s: key([[0, 1.0], [2.4, 1.08]], t), x: 0, y: 0 }),
     mid: (t) => [ZORG(C.M14(t), [EX, 0, 2.6], { handR: [<rect x={240} y={230} width={160} height={110} radius={14} fill="#2A2A36" strokeColor={INK} strokeWidth={6} />, <rect x={254} y={244} width={132} height={82} radius={8} fill="#8FE08A" />, P_("M400 260 L500 180 M400 300 L520 280", { stroke: { width: 10, color: "#9AA0A8", cap: "round" } })], face: { eyes: "smug", brows: "angry", mouth: "grin" }, pose: mix(idle(t, 1), { r: SHOW, l: HIPS }) })],
-    top: (t) => [<Label x={150} y={200} w={780} size={50} text="ЧЕРЕЗ НЕДЕЛЮ…" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={170} y={1500} w={740} size={56} text="ЧАСТЬ 2: ЗАПАХ" bg="#FFE45C" s={pop(t, 1.5, 9)} rot={2} />] },
+    top: (t) => [<Label x={150} y={200} w={780} size={50} text="ЧЕРЕЗ НЕДЕЛЮ…" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={170} y={1480} w={740} size={56} text="ЧАСТЬ 2: ЗАПАХ" bg="#FFE45C" s={pop(t, 1.5, 9)} rot={2} />] },
   // 35.29 loop: first frame
   { name: "M15", at: A.M15, scene: "market", p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: () => { const c = C.M1(0); return [...frozenCrowd(c, 0), LYOHA(c, [19.0, 0, 0.6], { frost: true, tint: ICE, pose: mix(idle(0, 9), { r: HUG, l: HUG }) }), <Cat c={c} P={[20.4, 0, 1.2]} t={0} />]; },
