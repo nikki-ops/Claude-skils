@@ -90,8 +90,8 @@ function Cat({ c, P, t, zap = false, s0 = 1 }) { const p = proj(c, P[0], 0, P[2]
     {P_(circ(48, 88, zap ? 9 : 5, zap ? 9 : 7), { fill: "#FFFFFF", stroke: { width: 3, color: INK } })}{P_(circ(76, 88, zap ? 9 : 5, zap ? 9 : 7), { fill: "#FFFFFF", stroke: { width: 3, color: INK } })}
     {P_(`M170 130 C${zap ? "190 60 175 20 200 0" : "200 120 210 80 190 60"}`, { stroke: { width: 12, color: INK, cap: "round" } })}</frame>; }
 
-const A = { M1: 0, M2: 3.88, M3: 6.19, M4: 7.18, M5: 9.31, M6: 11.96, M7: 15.3, M8: 17.59, M9: 20.52, M10: 24.2, M11: 25.74, M12: 29.37, M13: 31.41, M14: 32.77, M15: 33.17, M16: 36.41, M17: 37.53, M18: 38.74, M19: 42.11 };
-export const T = 42.31;
+const A = { M1: 0, M2: 4.41, M3: 6.72, M4: 7.71, M5: 9.84, M6: 12.49, M7: 15.83, M8: 18.12, M9: 21.05, M10: 24.73, M11: 26.27, M12: 29.9, M13: 31.94, M14: 33.3, M15: 33.7, M16: 36.94, M17: 38.06, M18: 39.27, M19: 42.64 };
+export const T = 42.84;
 export const CAP_Y = 1330;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
@@ -138,9 +138,9 @@ const garland = (c, t, n, o = {}) => { const all = [
 
 export const SHOTS = [
   // 0.00 hook: Vadik zapped at the socket, hair on end
-  { name: "M1", at: A.M1, scene: "flat", capY: 1700, p: C.M1, cam: (t) => ({ s: key([[0, 1.0], [3.8, 1.06]], t), x: Math.sin(t * 70) * 5, y: 0 }),
-    mid: (t) => { const c = C.M1(t); return [VADIK(c, CH.v, { zap: true, t, seed: 1, handL: H_SWD }), ...Sparks(stand(c, CH.v[0], 0, CH.v[2], 1.7), t, 1)]; },
-    top: (t) => [<Label x={60} y={200} w={960} size={42} text="УДАРИЛО ТОКОМ — ЧТО ДЕЛАТЬ?" bg="#FFE45C" s={1} rot={-3} />, <Flash a={Math.floor(t * 30) % 6 === 0 ? 0.35 : 0} />] },
+  { name: "M1", at: A.M1, scene: "flat", p: (t) => C.M9(t), cam: (t) => ({ s: key([[0, 1.0], [4.4, 1.08]], t), x: Math.sin(t * 70) * 4, y: 0 }),
+    mid: (t) => garland(C.M9(t), t, 7),
+    top: (t) => [<Label x={120} y={190} w={840} size={50} text="ГИРЛЯНДА ИЗ СОСЕДЕЙ ⚡" bg="#FFE45C" s={1} rot={-3} />, <Label x={250} y={1560} w={580} size={50} text="ОДНА РОЗЕТКА" bg="#FFFFFF" s={pop(t, 2.4, 9)} rot={2} />, <Flash a={Math.floor(t * 30) % 7 === 0 ? 0.3 : 0} />] },
   // 3.88 Vadik films «Электрик за пять минут»
   { name: "M2", at: A.M2, scene: "flat", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => [VADIK(C.M2(t), CH.v, { face: { eyes: "happy", brows: "up", mouth: "talk", talk: [[0, 2.2]], look: [1, 0] }, handR: H_SWD, pose: mix(idle(t, 2), { r: armLoop(t, [[0, HOLD], [0.35, UPA], [0.7, HOLD]]), l: gesture(t, 1, ["wave", "hip", "point", "hip"]) }) })],
@@ -256,8 +256,8 @@ export const SHOTS = [
             t > 0.5 ? P_("M70 360 L510 450 M70 450 L510 360", { stroke: { width: 18, color: "#D21E34", cap: "round" } }) : null,
             <text x={26} y={800} width={528} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={80} color="#FF5A4A">12</text>]}</Phone>]; } },
   // 42.11 loop: first frame
-  { name: "M19", at: A.M19, scene: "flat", capY: 1700, p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: () => [VADIK(C.M1(0), CH.v, { zap: true, t: 0, seed: 1, handL: H_SWD }), ...Sparks(stand(C.M1(0), CH.v[0], 0, CH.v[2], 1.7), 0, 1)],
-    top: () => [<Label x={60} y={200} w={960} size={42} text="УДАРИЛО ТОКОМ — ЧТО ДЕЛАТЬ?" bg="#FFE45C" s={1} rot={-3} />] },
+  { name: "M19", at: A.M19, scene: "flat", p: () => C.M9(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    mid: () => garland(C.M9(0), 0, 7),
+    top: () => [<Label x={120} y={190} w={840} size={50} text="ГИРЛЯНДА ИЗ СОСЕДЕЙ ⚡" bg="#FFE45C" s={1} rot={-3} />] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
