@@ -46,18 +46,18 @@ function buildTown() {
   for (const [tx, tz] of [[-18, -6.4], [-8, -6.4], [10, -6.4], [20, -6.4], [-14, 6.4], [14, 6.4]]) { mesh(scene, new THREE.CylinderGeometry(0.18, 0.26, 3.6, 8), W(0x6a4a30), tx, 1.8, tz); for (let k = 0; k < 5; k++) mesh(scene, new THREE.SphereGeometry(1.0 + (k % 2) * 0.3, 10, 8), W(0x4a8a3a, 0.8), tx + Math.cos(k * 1.3) * 0.8, 4.0 + (k % 3) * 0.4, tz + Math.sin(k * 1.3) * 0.8); }
   for (const lx of [-11, -2, 7, 17]) for (const lz of [-4.6, 4.6]) { mesh(scene, new THREE.CylinderGeometry(0.06, 0.09, 3.6, 8), W(0x2a2a2e, 0.4), lx, 1.8, lz); mesh(scene, new THREE.BoxGeometry(0.32, 0.45, 0.32), glow(0xffe8a0, 0.9), lx, 3.8, lz, false); mesh(scene, new THREE.ConeGeometry(0.3, 0.25, 4), W(0x2a2a2e), lx, 4.15, lz).rotation.y = Math.PI / 4; }
   for (const [gx, gz] of [[2, 3.6], [-6, -3.5], [9, 3.6]]) { const g2 = mesh(scene, new THREE.BoxGeometry(1.0, 0.02, 0.5), W(0x2a2a2a, 0.5), gx, 0.012, gz, false); for (let k = 0; k < 6; k++) mesh(scene, new THREE.BoxGeometry(0.04, 0.025, 0.46), W(0x111111), gx - 0.4 + k * 0.16, 0.02, gz, false); }
-  for (const [cx, cz] of [[-4, 5.2], [-3.3, 5.6], [5, -5.4], [11, 5.3]]) mesh(scene, new THREE.BoxGeometry(0.7, 0.6, 0.7), W(0xb8864a, 0.8), cx, 0.48, cz);
-  for (const [cx, cz] of [[-4.8, 5.4], [6, -5.6]]) mesh(scene, new THREE.CylinderGeometry(0.35, 0.38, 0.9, 14), W(0x7a5030, 0.7), cx, 0.63, cz);
-  const rk = new THREE.Group(); rk.position.set(-8, 0, 1.6); scene.add(rk); mesh(rk, new THREE.BoxGeometry(1.2, 0.6, 0.9), W(0xd8303c, 0.5), 0, 0.9, 0); mesh(rk, new THREE.BoxGeometry(1.1, 0.7, 0.9), W(0x2a2a2a, 0.6), -0.2, 1.5, 0);
+  for (const [cx, cz] of [[12, 5.3], [12.7, 5.7], [5, -5.4], [-9, 5.4]]) mesh(scene, new THREE.BoxGeometry(0.7, 0.6, 0.7), W(0xb8864a, 0.8), cx, 0.48, cz);
+  for (const [cx, cz] of [[13.4, 5.4], [6, -5.6]]) mesh(scene, new THREE.CylinderGeometry(0.35, 0.38, 0.9, 14), W(0x7a5030, 0.7), cx, 0.63, cz);
+  const rk = new THREE.Group(); rk.position.set(-15, 0.18, 6.2); rk.rotation.y = 0.4; scene.add(rk); mesh(rk, new THREE.BoxGeometry(1.2, 0.6, 0.9), W(0xd8303c, 0.5), 0, 0.9, 0); mesh(rk, new THREE.BoxGeometry(1.1, 0.7, 0.9), W(0x2a2a2a, 0.6), -0.2, 1.5, 0);
   for (const z of [-0.5, 0.5]) mesh(rk, new THREE.TorusGeometry(0.45, 0.04, 6, 20), W(0x2a2a2a), 0, 0.45, z); for (const z of [-0.3, 0.3]) mesh(rk, new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), W(0x8a5a30), 1.2, 0.6, z).rotation.z = 1.2;
   // tail collection booth on the near sidewalk: table + sign + scales
   mesh(scene, new THREE.BoxGeometry(2.4, 0.08, 1.0), W(0x8a5a30, 0.6), -4.5, 0.95, 6.3); for (const dx of [-1.1, 1.1]) mesh(scene, new THREE.BoxGeometry(0.08, 0.86, 0.9), W(0x6a4428), -4.5 + dx, 0.6, 6.3);
-  mesh(scene, new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshBasicMaterial({ map: textTex(["ПРИЁМ ХВОСТОВ · 1¢"], 320, 80, "#1e1418", "#f4ead8", 34) }), -4.5, 2.2, 6.75, false).rotation.y = Math.PI;
+  mesh(scene, new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshBasicMaterial({ map: textTex(["ХВОСТЫ · 1¢"], 320, 80, "#1e1418", "#f4ead8", 44) }), -4.5, 2.2, 6.75, false).rotation.y = Math.PI;
   for (const dx of [-1.15, 1.15]) mesh(scene, new THREE.CylinderGeometry(0.04, 0.04, 1.3, 6), W(0x6a4428), -4.5 + dx, 1.6, 6.8);
   mesh(scene, new THREE.CylinderGeometry(0.25, 0.25, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0xc8a040, metalness: 0.9, roughness: 0.3 }), -3.8, 1.2, 6.2); mesh(scene, new THREE.CylinderGeometry(0.03, 0.03, 0.25, 6), W(0x8a7a40), -3.8, 1.07, 6.2);
   // governor's balcony with flag (centre of the far side)
-  mesh(scene, new THREE.BoxGeometry(3.4, 0.15, 1.4), W(0xf4ead8), 0.5, 3.4, -9.3); for (let r = 0; r < 12; r++) mesh(scene, new THREE.BoxGeometry(0.05, 0.8, 0.05), W(0xf4ead8), -1.1 + r * 0.29, 3.85, -8.65);
-  mesh(scene, new THREE.BoxGeometry(3.4, 0.08, 0.08), W(0xf4ead8), 0.5, 4.25, -8.65); mesh(scene, new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6), W(0xdddddd), 2.0, 5.2, -9.7);
+  mesh(scene, new THREE.BoxGeometry(3.4, 0.15, 1.4), W(0xf4ead8), 0.5, 3.4, -9.3); for (const sx of [-1.15, 2.15]) mesh(scene, new THREE.BoxGeometry(0.06, 0.8, 1.3), W(0xf4ead8), sx, 3.85, -9.3);
+ mesh(scene, new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6), W(0xdddddd), 2.0, 5.2, -9.7);
   const fl = mesh(scene, new THREE.PlaneGeometry(1.2, 0.8), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, map: canvasTex(96, 64, (g) => { g.fillStyle = "#2f5fa8"; g.fillRect(0, 0, 32, 64); g.fillStyle = "#ffffff"; g.fillRect(32, 0, 32, 64); g.fillStyle = "#d21e34"; g.fillRect(64, 0, 32, 64); }) }), 2.62, 5.95, -9.7, false);
   // ---------- rat farm outside the town (x≈60) ----------
   const F0 = 60; const grass = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#7aa84a"; g.fillRect(0, 0, w, h); speck(g, w, h, 0.25, 5000, "40,80,20"); }, [10, 10]);
@@ -68,9 +68,9 @@ function buildTown() {
   for (let k = 0; k < 16; k++) { const fx = F0 - 9 + k * 1.2; mesh(scene, new THREE.BoxGeometry(0.1, 1.0, 0.1), W(0x8a6a40), fx, 0.5, 2.5); } mesh(scene, new THREE.BoxGeometry(19, 0.08, 0.06), W(0x8a6a40), F0, 0.8, 2.5); mesh(scene, new THREE.BoxGeometry(19, 0.08, 0.06), W(0x8a6a40), F0, 0.45, 2.5);
   const doors = [];
   for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { const cx = F0 - 3.6 + k * 1.6, cz = -1.6 + r * 1.4, cy = 0.35;
-    const g2 = new THREE.Group(); g2.position.set(cx, cy, cz); scene.add(g2); mesh(g2, new THREE.BoxGeometry(1.2, 0.7, 0.8), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, wireframe: true }), 0, 0, 0, false);
-    mesh(g2, new THREE.BoxGeometry(1.2, 0.04, 0.8), W(0x6a4428), 0, -0.35, 0); for (let s = 0; s < 7; s++) mesh(g2, new THREE.BoxGeometry(0.015, 0.7, 0.015), W(0x8a8a8a, 0.4), -0.55 + s * 0.18, 0, 0.4, false);
-    const d = new THREE.Group(); d.position.set(-0.6, 0.35, 0.41); g2.add(d); for (let s = 0; s < 4; s++) mesh(d, new THREE.BoxGeometry(0.015, 0.7, 0.015), W(0xb8b8b8, 0.3), 0.1 + s * 0.14, -0.35, 0, false); mesh(d, new THREE.BoxGeometry(0.5, 0.03, 0.02), W(0xb8b8b8, 0.3), 0.3, -0.02, 0, false); doors.push(d); }
+    const g2 = new THREE.Group(); g2.position.set(cx, cy, cz); scene.add(g2); const bar = W(0x8a8a90, 0.4); mesh(g2, new THREE.BoxGeometry(1.24, 0.04, 0.84), bar, 0, 0.35, 0, false); for (let s2 = 0; s2 < 9; s2++) mesh(g2, new THREE.BoxGeometry(0.02, 0.7, 0.02), bar, -0.6 + s2 * 0.15, 0, -0.4, false); for (const sx of [-0.6, 0.6]) for (let s2 = 0; s2 < 6; s2++) mesh(g2, new THREE.BoxGeometry(0.02, 0.7, 0.02), bar, sx, 0, -0.4 + s2 * 0.16, false);
+    mesh(g2, new THREE.BoxGeometry(1.2, 0.04, 0.8), W(0x6a4428), 0, -0.35, 0); for (let s = 0; s < 4; s++) mesh(g2, new THREE.BoxGeometry(0.02, 0.7, 0.02), W(0x8a8a90, 0.4), 0.15 + s * 0.15, 0, 0.4, false);
+    const d = new THREE.Group(); d.position.set(-0.6, 0.35, 0.41); g2.add(d); for (let s = 0; s < 4; s++) mesh(d, new THREE.BoxGeometry(0.02, 0.7, 0.02), W(0x8a8a90, 0.4), 0.075 + s * 0.15, -0.35, 0, false); mesh(d, new THREE.BoxGeometry(0.62, 0.03, 0.02), W(0x8a8a90, 0.4), 0.3, -0.02, 0, false); doors.push(d); }
   scene.add(new THREE.HemisphereLight(0xfff2dc, 0x9a8a70, 0.75));
   const sun = new THREE.DirectionalLight(0xffe8c0, 2.0); sun.position.set(-12, 20, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -25, right: 75, top: 20, bottom: -14, near: 1, far: 90 }); scene.add(sun);
   return { scene, update: (P) => { const T = P.time || 0; fl.rotation.y = Math.sin(T * 3) * 0.25; doors.forEach((d) => (d.rotation.x = -(P.cages || 0) * 1.6)); } };

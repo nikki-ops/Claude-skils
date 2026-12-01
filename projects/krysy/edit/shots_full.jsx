@@ -84,7 +84,7 @@ const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
 const HOOK = (t) => look([14 - t * 0.3, 0.7, 0.8], [-6, 0.6, -0.6], 62);
 const BAL = (t, k = 0) => look([1.2 + k * 0.3, 2.6, -4.0 - t * 0.08], [0.5, 4.3, -9.3], 50);
-const BOOTH = (t) => look([-1.4, 1.5, 1.0 - t * 0.05], [-3.2, 1.1, 6.0], 58);
+const BOOTH = (t) => look([-4.1, 1.5, 0.2 - t * 0.08], [-4.1, 1.1, 6.0], 58);
 const FARMC = (t) => look([60.4, 1.7, 5.6 - t * 0.1], [60.0, 0.5, -0.6], 60);
 export const C = {
   M1: (t) => ({ ...HOOK(t) }), M2: (t) => ({ ...BAL(t) }), M3: (t) => ({ ...BAL(t, 1) }), M4: (t) => ({ ...BAL(t, 2) }),
@@ -114,9 +114,9 @@ export const SHOTS = [
     top: (t) => [<Label x={110} y={200} w={860} size={46} text="ЧЕРЕЗ МЕСЯЦ — 0 КРЫС" bg="#FFFFFF" s={pop(t, 0.2, 9)} rot={-2} />, <Boom x={200} y={1430} text="ХА-ХА!" s={pop(t, 1.75, 9)} col="#FFE45C" rot={4} size={110} w={680} />] },
   // 10.05 tails by the sack: 20 000 a day
   { name: "M5", at: A.M5, scene: "town", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M5(t), q = [[-3.3, 0.18, 5.3], [-2.5, 0.18, 5.0], [-1.7, 0.18, 4.8], [-0.9, 0.18, 4.6]].reverse();
-      return [HONEST(c, [-6.6, 0.18, 7.4], t), CLERK(c, [-4.8, 0.18, 6.9], { flip: false, face: { eyes: "open", brows: "up", mouth: "o", glasses: true, look: [1, 0] }, pose: mix(idle(t, 3), { r: armLoop(t, [[0, HOLD], [0.25, REACH], [0.5, HOLD]]), l: HIPS }) }),
-        ...q.map((p, i) => (i % 2 ? HUNT2 : HUNT)(c, p, { sack: true, flip: true, face: { look: [-1, 0] }, pose: mix(idle(t, i), { r: CARRY, l: HIPS }) }))]; },
+    mid: (t) => { const c = C.M5(t), q = [[-3.2, 0.18, 5.4], [-2.5, 0.18, 5.1], [-1.8, 0.18, 4.8]].reverse();
+      return [HONEST(c, [-3.0, 0.18, 7.2], t), CLERK(c, [-5.95, 0.18, 6.2], { flip: false, face: { eyes: "open", brows: "up", mouth: "o", glasses: true, look: [-1, 0] }, pose: mix(idle(t, 3), { r: armLoop(t, [[0, HOLD], [0.25, REACH], [0.5, HOLD]]), l: HIPS }) }),
+        ...q.map((p, i) => (i % 2 ? HUNT2 : HUNT)(c, p, { sack: true, flip: false, face: { look: [1, 0] }, pose: mix(idle(t, i), { r: HOLD, l: HOLD }) }))]; },
     top: (t) => [<Label x={110} y={200} w={860} size={50} text="ХВОСТЫ МЕШКАМИ" bg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-2} />, <Label x={250} y={1560} w={580} size={64} text={String(Math.round(key([[1.45, 0], [2.4, 20000]], t))).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " / ДЕНЬ"} bg="#FFE45C" s={t > 1.45 ? 1 : 0} rot={3} />] },
   // 12.71 the governor rubs his hands
   { name: "M6", at: A.M6, scene: "town", p: C.M3, enter: "cut", cam: () => ({ s: 1.06, x: 0, y: 0 }),
