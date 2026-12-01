@@ -56,7 +56,9 @@ const BOSS = MK("boss", 1.78, (o) => (o.party ? PARTY : WHITEHAT), { eyes: "smug
 const DRV = MK("drv", 1.7, HAIR, { eyes: "squint", brows: "flat", mouth: "flat" });
 // a sleepy driver head in the car window (screen space over the car)
 const Driver = (c, carP, t, who = "drv", sleep = true, jolt = 0) => { const o = { sit: true, face: jolt > 0 ? { eyes: "shock", brows: "up", mouth: "o", sweat: true } : sleep ? { eyes: "happy", brows: "flat", mouth: "o" } : { eyes: "open", brows: "flat", mouth: "flat" }, pose: { l: WHEEL, r: WHEEL } };
-  const Q = who === "boss" ? BOSS : DRV; return Q(c, [carP[0] - 0.2, 0.35 + (jolt > 0 ? Math.abs(Math.sin(t * 40)) * 0.08 : 0), carP[1] - 0.95], o); };
+  const Q = who === "boss" ? BOSS : DRV; const z = carP[1] - 0.95, x = carP[0] - 0.2;
+  const win = proj(c, x, 1.0, z), bot = proj(c, x, 0.42, z), a1 = proj(c, x - 0.9, 1.0, z), a2 = proj(c, x + 0.9, 1.0, z), w = Math.abs(a2.px - a1.px);
+  return [Q(c, [x, 0.35 + (jolt > 0 ? Math.abs(Math.sin(t * 40)) * 0.08 : 0), z], o), <rect x={Math.min(a1.px, a2.px)} y={win.py} width={w} height={Math.max(10, bot.py - win.py)} radius={10} fill="#9A1E2A" />, <rect x={Math.min(a1.px, a2.px)} y={win.py} width={w} height={8} fill="#6A1218" />]; };
 const Zz = (x, y, t) => [0, 1, 2].map((i) => { const u = (t * 0.6 + i / 3) % 1; return <text x={x + u * 40} y={y - u * 120} width={200} fontFamily="Montserrat" fontWeight={800} fontSize={40 + i * 10} color="#FFFFFF" strokeColor={INK} strokeWidth={5} opacity={1 - u}>Z</text>; });
 const Card = (lines, title) => [<rect x={0} y={0} width={1080} height={1920} fill="#0B2440" />, ...Array.from({ length: 14 }, (_, i) => <rect x={i * 80} y={0} width={2} height={1920} fill="#1A4F80" />), ...Array.from({ length: 24 }, (_, i) => <rect x={0} y={i * 80} width={1080} height={2} fill="#1A4F80" />),
   title ? <Label x={90} y={240} w={900} size={46} text={title} bg="#FFE45C" s={1} rot={-2} /> : null, ...lines];
@@ -82,7 +84,7 @@ const hl = (c, x, z) => { const p = proj(c, x + 2.2, 0.8, z); return P_(`M${p.px
 export const SHOTS = [
   // 0.00 hook: a sleepy driver drifts onto the shoulder grooves — DRRRR! — and jolts awake
   { name: "M1", at: A.M1, scene: "hwy", p: C.M1, cam: (t) => ({ s: 1.0, x: t > 1.3 && t < 3.2 ? Math.sin(t * 80) * 10 : 0, y: t > 1.3 && t < 3.2 ? Math.sin(t * 67) * 6 : 0 }),
-    mid: (t) => { const c = C.M1(t), car = c.car; return [Driver(c, car, t, "drv", t < 1.3, t > 1.3 ? 1 : 0), ...(t < 1.3 ? Zz(500, 1000, t) : [])]; },
+    mid: (t) => { const c = C.M1(t), car = c.car; return [...Driver(c, car, t, "drv", t < 1.3, t > 1.3 ? 1 : 0), ...(t < 1.3 ? Zz(500, 1000, t) : [])]; },
     top: (t) => [<Label x={40} y={180} w={1000} size={40} text="ЗАЧЕМ ЭТИ ПОЛОСЫ НА ОБОЧИНЕ?" bg="#FFE45C" s={1} rot={-3} />, <Boom x={160} y={1250} text="ДРРРРРР!" s={t > 1.3 ? pop(t, 1.3, 9) : 0} col="#FFE45C" rot={-5} size={130} w={760} />] },
   // 4.76 the boss: «Деньги в канаву!» — laughs at the road worker cutting grooves
   { name: "M2", at: A.M2, scene: "hwy", p: C.M2, enter: "whip", cam: (t) => ({ s: 1.0, x: Math.sin(t * 50) * 2, y: 0 }),
@@ -90,11 +92,11 @@ export const SHOTS = [
     top: (t) => [<Label x={290} y={190} w={500} size={52} text="НАЧАЛЬНИК" bg="#FFFFFF" s={pop(t, 0.2, 9)} rot={-3} />, <Boom x={110} y={330} text="ДЕНЬГИ В КАНАВУ!" s={pop(t, 1.6, 9)} col="#FFFFFF" rot={-3} size={84} w={860} />, <Boom x={200} y={1350} text="ХА-ХА-ХА!" s={pop(t, 2.8, 9)} col="#FFE45C" rot={4} size={100} w={680} />] },
   // 8.24 at night drivers fall asleep at the wheel
   { name: "M3", at: A.M3, scene: "hwy", p: C.M4, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M4(t); return [Driver(c, c.car, t, "drv", true), ...Zz(520, 980, t)]; },
+    mid: (t) => { const c = C.M4(t); return [...Driver(c, c.car, t, "drv", true), ...Zz(520, 980, t)]; },
     top: (t) => [<Label x={330} y={190} w={420} size={60} text="02:47" bg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-3} />] },
   // 11.20 the car drifts right — one second to the ditch
   { name: "M4", at: A.M4, scene: "hwy", p: C.M4, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M4(t + 0.4); return [Driver(c, c.car, t, "drv", true), ...Zz(560, 980, t)]; },
+    mid: (t) => { const c = C.M4(t + 0.4); return [...Driver(c, c.car, t, "drv", true), ...Zz(560, 980, t)]; },
     top: (t) => [<Label x={290} y={190} w={500} size={60} text="1 СЕКУНДА" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 1.6, 9)} rot={-3} />] },
   // 14.27 how grooves work: like an alarm clock
   { name: "M5", at: A.M5, scene: "hwy", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
@@ -103,15 +105,15 @@ export const SHOTS = [
       <text x={600} y={1080} width={360} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={36} color="#9FE4FF">КАНАВКИ</text>, hit ? <Label x={240} y={1220} w={600} size={60} text="ДРРРРР = ⏰" bg="#FFE45C" s={pop(t, 1.6, 9)} rot={-2} /> : null], "КАК ЭТО РАБОТАЕТ"); } },
   // 18.93 a month later the boss drives home from the office party
   { name: "M6", at: A.M6, scene: "hwy", p: C.M6, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M6(t); return [Driver(c, c.car, t, "boss", false)]; },
+    mid: (t) => { const c = C.M6(t); return [...Driver(c, c.car, t, "boss", false)]; },
     top: (t) => [<Label x={190} y={190} w={700} size={52} text="ЧЕРЕЗ МЕСЯЦ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={230} y={330} w={620} size={50} text="С КОРПОРАТИВА 🎉" bg="#E86A9A" fg="#FFFFFF" s={pop(t, 0.9, 9)} rot={3} />] },
   // 21.33 eyes closed, the car drifts right
   { name: "M7", at: A.M7, scene: "hwy", p: C.M7, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M7(t); return [Driver(c, c.car, t, "boss", true), ...Zz(540, 980, t)]; },
+    mid: (t) => { const c = C.M7(t); return [...Driver(c, c.car, t, "boss", true), ...Zz(540, 980, t)]; },
     top: () => [] },
   // 23.52 DRRRRR! he wakes a metre from the pole
   { name: "M8", at: A.M8, scene: "hwy", p: C.M8, enter: "cut", cam: (t) => ({ s: 1.0, x: t < 1.8 ? Math.sin(t * 80) * 14 : 0, y: t < 1.8 ? Math.sin(t * 67) * 8 : 0 }),
-    mid: (t) => { const c = C.M8(t); return [Driver(c, c.car, t, "boss", false, t < 1.8 ? 1 : 0)]; },
+    mid: (t) => { const c = C.M8(t); return [...Driver(c, c.car, t, "boss", false, t < 1.8 ? 1 : 0)]; },
     top: (t) => [<Boom x={140} y={240} text="ДРРРРРР!" s={pop(t, 0.02, 9)} col="#FFE45C" rot={-5} size={130} w={800} />, <Label x={290} y={1480} w={500} size={64} text="1 МЕТР" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 1.6, 9)} rot={3} />] },
   // 26.12 next morning: the order — grooves on every highway; bonus for the road worker
   { name: "M9", at: A.M9, scene: "hwy", p: C.M9, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
@@ -123,7 +125,7 @@ export const SHOTS = [
     top: (t) => [<Label x={190} y={190} w={700} size={56} text="И БУДИЛЬНИК ⏰" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
   // 31.85 loop
   { name: "M11", at: A.M11, scene: "hwy", p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: () => { const c = C.M1(0); return [Driver(c, c.car, 0, "drv", true)]; },
+    mid: () => { const c = C.M1(0); return [...Driver(c, c.car, 0, "drv", true)]; },
     top: () => [<Label x={40} y={180} w={1000} size={40} text="ЗАЧЕМ ЭТИ ПОЛОСЫ НА ОБОЧИНЕ?" bg="#FFE45C" s={1} rot={-3} />] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
