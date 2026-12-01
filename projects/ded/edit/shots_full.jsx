@@ -67,7 +67,7 @@ export const CAP_Y = 1730;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
 const DEDP = [-2.5, 0, -2.3];
-const PEOPLE = [[1.4, 0, 0.6], [-4.6, 0, 1.4], [3.2, 0, -1.2], [-6.0, 0, -0.6], [0.2, 0, 2.6], [4.4, 0, 1.6]];
+const PEOPLE = [[-0.4, 0, -0.6], [-3.6, 0, 0.2], [0.6, 0, -2.4], [-4.2, 0, -2.6], [0.5, 0, 1.6], [1.4, 0, -0.8]];
 const WIDE = (t) => look([-1.4, 2.2, 6.6 - t * 0.12], [-1.4, 3.6, -2.0], 64);
 export const C = {
   M1: (t) => ({ ...WIDE(t), ufo: [-0.5, 9.6, -3, 1.6], beam: 0 }),
