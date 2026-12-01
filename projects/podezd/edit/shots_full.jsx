@@ -65,6 +65,7 @@ function Cat({ x, y, s = 1, tie = true, chair = false, t = 0 }) { const tl = Mat
     {P_("M95 85 L90 30 L130 70 M170 70 L210 30 L205 85", { fill: "#F2A040", stroke: { width: 7, color: INK, join: "round" } })}
     {P_(circ(125, 118, 9, 12), { fill: INK })}{P_(circ(175, 118, 9, 12), { fill: INK })}{P_("M140 145 L150 152 L160 145", { stroke: { width: 5, color: INK, cap: "round" } })}
     {tie ? P_("M150 175 L168 200 L158 280 L150 292 L142 280 L132 200 Z", { fill: "#D21E34", stroke: { width: 5, color: INK } }) : null}</frame>; }
+const Cat3 = (c, t, chair = true) => { const p = proj(c, 0.6, 0.62, -1.2), s = 1.5 * p.f * 960 / p.z / 300; return <Cat x={p.px - 150} y={p.py - 320} s={s} t={t} />; };
 const Z = (x, y, t) => [0, 1, 2].map((i) => { const u = (t * 0.6 + i / 3) % 1; return <text x={x + u * 40} y={y - u * 120} width={200} fontFamily="Montserrat" fontWeight={800} fontSize={40 + i * 10} color="#FFFFFF" strokeColor={INK} strokeWidth={5} opacity={1 - u}>Z</text>; });
 const Rain = ({ t }) => <frame x={0} y={0} width={1080} height={1920} layout="none">{Array.from({ length: 60 }, (_, i) => { const x = (i * 157.3 + t * 200) % 1240 - 80, y = ((i * 97.1 + t * 2400) % 2100) - 120; return P_(`M${x} ${y} L${x - 18} ${y + 80}`, { stroke: { width: 4, color: "#BFD8FF", cap: "round" }, opacity: 0.5 }); })}</frame>;
 
@@ -79,9 +80,9 @@ const RES = [[-3.2, 0, -1.0], [-1.8, 0, -0.6], [1.6, 0, -0.8], [3.0, 0, -1.2], [
 export const C = {
   M1: (t) => ({ ...FAR(t), night: 1, lit: 1 }), M2: (t) => ({ ...look([0, 3.0, 9 - t * 0.3], [0, 6.0, -5], 52), night: 1, lit: 1 }),
   M3: (t) => ({ ...YARD(t), night: 0 }), M5: (t) => ({ ...FAR(t), night: 1, city: 0, lit: 0 }),
-  M6: (t) => ({ ...look([9.5, 1.8, 7.5 - t * 0.1], [12.6, 1.0, 3.8], 54), night: 1, lit: 1 }),
+  M6: (t) => ({ ...look([9.5, 1.8, 7.5 - t * 0.1], [12.6, 1.0, 3.8], 54), night: 0.4, lit: 1 }),
   M7: (t) => ({ ...look([0.6, 17.6, -3.2 - t * 0.1], [0.6, 15.9, -8.5], 60), night: 0, tubs: 1 }),
-  M9: (t) => ({ ...YARD(t), night: 0 }), M11: (t) => ({ ...FAR(t), night: 0 }),
+  M9: (t) => ({ ...YARD(t), night: 0 }), M11: (t) => ({ ...FAR(t), night: 0 }), M10: (t) => ({ ...look([1.2, 1.4, 3.2 - t * 0.1], [0.6, 1.0, -1.4], 52), night: 0, chair: 1 }), M12: (t) => ({ ...look([2.2, 1.6, 3.8 - t * 0.08], [0.4, 1.1, -1.4], 56), night: 0, chair: 1 }),
 };
 
 export const SHOTS = [
@@ -120,14 +121,16 @@ export const SHOTS = [
       PRED(c, [-0.2, 0, -2.3], { face: { eyes: "shock", brows: "up", mouth: "o", sweat: true, stache: true }, pose: mix(idle(t, 1), { r: up ? UPA : DOWN, l: DOWN }) })]; },
     top: (t) => [<Label x={190} y={200} w={700} size={56} text="ОБЩЕЕ СОБРАНИЕ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={290} y={1480} w={500} size={80} text="20 : 1" bg="#FFE45C" s={pop(t, 1.7, 9)} rot={3} />] },
   // 27.07 the new chairman — the cat
-  { name: "M10", at: A.M10, scene: "yard", p: C.M9, enter: "cut", blur: 10, cam: (t) => ({ s: key([[0, 1.0], [1.8, 1.08]], t), x: 0, y: 0 }),
-    top: (t) => [<Cat x={390} y={700} s={2.0} chair t={t} />, <Label x={190} y={200} w={700} size={52} text="НОВЫЙ ПРЕДСЕДАТЕЛЬ" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
+  { name: "M10", at: A.M10, scene: "yard", p: C.M10, enter: "cut", cam: (t) => ({ s: key([[0, 1.0], [1.8, 1.06]], t), x: 0, y: 0 }),
+    mid: (t) => { const c = C.M10(t); return [ZINA(c, [-0.45, 0, -1.0], { face: { eyes: "happy", brows: "up", mouth: "grin", glasses: true }, pose: mix(idle(t, 3), { r: VOTE, l: HIPS }) }), Cat3(c, t), DED(c, [1.7, 0, -1.0], { flip: true, face: { eyes: "happy", brows: "up", mouth: "grin", glasses: true }, pose: mix(idle(t, 4), { r: VOTE, l: HIPS }) })]; },
+    top: (t) => [ <Label x={190} y={200} w={700} size={52} text="НОВЫЙ ПРЕДСЕДАТЕЛЬ" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
   // 28.90 a year later the world woke up and noticed nothing
   { name: "M11", at: A.M11, scene: "yard", p: C.M11, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => [<Label x={290} y={200} w={500} size={64} text="ДЕНЬ 365" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Boom x={240} y={380} text="*ЗЕВОК*" s={pop(t, 0.8, 9)} col="#FFFFFF" rot={4} size={100} w={600} />] },
   // 31.60 ...except the cat in the chairman's chair
-  { name: "M12", at: A.M12, scene: "yard", p: C.M11, enter: "cut", blur: 10, cam: () => ({ s: 1.04, x: 0, y: 0 }),
-    top: (t) => [<Cat x={390} y={700} s={2.0} chair t={t} />, <Label x={140} y={1480} w={800} size={46} text="ПРЕДСЕДАТЕЛЬ ТСЖ: КОТ" bg="#FFFFFF" s={pop(t, 0.2, 9)} rot={2} />] },
+  { name: "M12", at: A.M12, scene: "yard", p: C.M12, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
+    mid: (t) => { const c = C.M12(t); return [EXT[1](c, [-0.6, 0, -0.6], { face: { eyes: "shock", brows: "up", mouth: "o", look: [1, 0] }, pose: mix(idle(t, 1), { r: UPA, l: DOWN }) }), Cat3(c, t), EXT[3](c, [-1.7, 0, -0.2], { face: { eyes: "open", brows: "up", mouth: "o", look: [1, 0] }, pose: mix(idle(t, 2), { r: DOWN, l: HIPS }) })]; },
+    top: (t) => [ <Label x={140} y={1480} w={800} size={46} text="ПРЕДСЕДАТЕЛЬ ТСЖ: КОТ" bg="#FFFFFF" s={pop(t, 0.2, 9)} rot={2} />] },
   // 33.26 loop
   { name: "M13", at: A.M13, scene: "yard", p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: () => [<Label x={30} y={180} w={1020} size={34} text="ВЕСЬ МИР УСНУЛ. КРОМЕ ОДНОГО ПОДЪЕЗДА" bg="#FFE45C" s={1} rot={-3} />, <Cat x={390} y={560} s={0.9} t={0} />] },

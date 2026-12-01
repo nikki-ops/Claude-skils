@@ -105,12 +105,16 @@ function buildYardN() {
   // bathtubs on the roof (y=15.4) collecting rain
   const tubs = []; for (let i = 0; i < 6; i++) { const t = new THREE.Group(); t.position.set(-6 + i * 2.4, 15.4, -8.5); scene.add(t); mesh(t, new THREE.BoxGeometry(1.8, 0.6, 0.8), W(0xf4f4f0, 0.3), 0, 0.3, 0); mesh(t, new THREE.BoxGeometry(1.6, 0.02, 0.6), W(0x6ab8ee, 0.1), 0, 0.5, 0, false); tubs.push(t); }
   const col = mesh(scene, new THREE.PlaneGeometry(2.6, 14.4), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.0, depthWrite: false }), 0, 7.4, -4.6, false);
+  // armchair in the yard for the cat (x 0.6, z -1.2)
+  const ach = new THREE.Group(); ach.position.set(0.6, 0, -1.4); scene.add(ach); const am = new THREE.MeshStandardMaterial({ color: 0x8a2a1a, roughness: 0.45 });
+  mesh(ach, new THREE.BoxGeometry(1.1, 0.45, 0.9), am, 0, 0.45, 0); mesh(ach, new THREE.BoxGeometry(1.1, 1.0, 0.22), am, 0, 1.05, -0.38); for (const sx of [-0.55, 0.55]) mesh(ach, new THREE.BoxGeometry(0.2, 0.35, 0.9), am, sx, 0.8, 0);
+  for (const [dx, dz] of [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]]) mesh(ach, new THREE.CylinderGeometry(0.04, 0.03, 0.25, 8), W(0x3a2416), dx, 0.12, dz);
   const night = new THREE.Color(0x141a2e), day = new THREE.Color(0x9ac8ec);
   return { scene, update: (P) => { Y.update(P); const N = P.night || 0, city = P.city ?? 1;
     scene.background = day.clone().lerp(night, N); scene.fog.color = scene.background; scene.environmentIntensity = 0.5 - 0.45 * N; col.material.opacity = N > 0.5 && P.lit ? 0.55 : 0;
     scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = 0.8 - 0.62 * N; if (o.isDirectionalLight) o.intensity = 1.7 - 1.6 * N; });
     lw.forEach((m) => m.material.color.setHex(N > 0.5 || P.lit ? 0xffd27a : 0x1e2430)); dw.forEach((m) => m.material.color.setHex(N > 0.5 && city > 0.5 ? (Math.random() < 0 ? 0 : 0x1e2430) : 0x1e2430));
-    tubs.forEach((t) => (t.visible = !!P.tubs));
+    tubs.forEach((t) => (t.visible = !!P.tubs)); ach.visible = !!P.chair;
   } };
 }
 
