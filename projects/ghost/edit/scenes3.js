@@ -86,7 +86,7 @@ function buildField() {
   const fakes = Array.from({ length: 12 }, (_, i) => { const t = tank(i % 3 ? 0x5a6a3a : 0x6a7a44); t.position.set(14 + (i % 6) * 5.5, 0, -6 - Math.floor(i / 6) * 6); t.rotation.y = -0.2; scene.add(t); return t; });
   const trucks = Array.from({ length: 3 }, (_, i) => { const t = truck(); t.position.set(16 + i * 7, 0, -18); scene.add(t); return t; });
   // speaker truck
-  const spk = truck(0x4a5a34); spk.position.set(10, 0, 6); spk.rotation.y = -0.5; scene.add(spk); const horn = mesh(spk, new THREE.CylinderGeometry(0.2, 0.9, 1.4, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }), -0.6, 2.8, 0); horn.rotation.z = Math.PI / 2;
+  const spk = truck(0x4a5a34); spk.position.set(14, 0, 0); spk.rotation.y = -0.5; scene.add(spk); const horn = mesh(spk, new THREE.CylinderGeometry(0.2, 0.9, 1.4, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide }), -0.6, 2.8, 0); horn.rotation.z = Math.PI / 2;
   // HQ tent at x≈60: tent, map table, lamp
   const H0 = 60; mesh(scene, new THREE.BoxGeometry(8, 0.05, 6), W(0x6a5a3a), H0, 0.02, -2); const tent = mesh(scene, new THREE.CylinderGeometry(0.01, 5.5, 4, 4, 1, true), new THREE.MeshStandardMaterial({ color: 0x5a5a4a, roughness: 0.95, side: THREE.DoubleSide }), H0, 2, -3); tent.rotation.y = Math.PI / 4;
   mesh(scene, new THREE.BoxGeometry(2.6, 0.08, 1.6), W(0x6a4428, 0.6), H0, 0.9, -2.4); for (const [dx, dz] of [[-1.2, -0.7], [1.2, -0.7], [-1.2, 0.7], [1.2, 0.7]]) mesh(scene, new THREE.BoxGeometry(0.08, 0.88, 0.08), W(0x4a2e1a), H0 + dx, 0.44, -2.4 + dz);

@@ -50,7 +50,7 @@ const H_FORK = [P_("M200 300 L560 300", { stroke: { width: 12, color: "#8A6A40",
 const H_BRUSH = [P_("M240 300 L400 300", { stroke: { width: 10, color: "#8A6A40", cap: "round" } }), P_(circ(410, 300, 16, 12), { fill: "#D21E34" })];
 const H_MIC = [P_("M260 300 L360 300", { stroke: { width: 10, color: "#2A2A2E", cap: "round" } }), P_(circ(380, 300, 28, 28), { fill: "#3A3A40", stroke: { width: 5, color: INK } })];
 const H_PUMP = [<rect x={260} y={250} width={50} height={140} radius={8} fill="#9AA0A8" strokeColor={INK} strokeWidth={5} />, P_("M285 250 L285 200 M255 200 L315 200", { stroke: { width: 10, color: INK, cap: "round" } })];
-const H_BINO = [<rect x={260} y={270} width={44} height={60} radius={12} fill="#2A2A2E" />, <rect x={310} y={270} width={44} height={60} radius={12} fill="#2A2A2E" />];
+const H_BINO_ = [<rect x={260} y={270} width={44} height={60} radius={12} fill="#2A2A2E" />, <rect x={310} y={270} width={44} height={60} radius={12} fill="#2A2A2E" />];
 const MK = (o, H, hold, base) => (c, Pp, opt = {}) => { const st = stand(c, Pp[0], Pp[1] || 0, Pp[2], H);
   return <Toon env="skin" {...st} o={o} dur={4} flip={opt.flip} sit={opt.sit} face={{ ...base, ...opt.face }} hold={typeof hold === "function" ? hold(opt) : hold} pose={opt.pose} handR={opt.handR || []} handL={opt.handL || []} />; };
 const GI = MK("gi", 1.75, HELMET, { eyes: "smug", brows: "up", mouth: "smirk" });
@@ -65,25 +65,25 @@ export const T = 30.01;
 export const CAP_Y = 1730;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
-const LIFTCAM = (t) => look([-1.5, 2.0, 9.5 - t * 0.12], [0.2, 1.6, 0], 58);
-const SQUAD = [[-2.1, 0, 1.5], [2.1, 0, 1.5], [-2.1, 0, -1.4], [2.1, 0, -1.4]];
+const LIFTCAM = (t) => look([-2.5, 2.4, 8.5 - t * 0.12], [-0.8, 1.6, 0.5], 62);
+const SQUAD = [[-1.7, 0, 1.9], [1.4, 0, 2.3], [-2.4, 0, -0.6], [2.2, 0, 0.4]];
 export const C = {
   M1: (t) => ({ ...LIFTCAM(t), lift: key([[0, 0], [0.8, 1.1]], t), n: 0 }),
   M2: (t) => ({ ...look([2, 1.7, 7 - t * 0.1], [3, 1.3, 2.5], 56), lift: 0, n: 0 }),
   M3: (t) => ({ ...look([22, 3.0, 8 - t * 0.2], [24, 1.5, -6], 56), infl: key([[0.3, 0.05], [3.0, 1]], t), speak: 1, n: 12 }),
-  M4: (t) => ({ ...look([61.4, 1.6, 2.6 - t * 0.06], [60, 1.4, -2.4], 54), n: 12 }),
-  M5: (t) => ({ ...look([8, 2.2, 10 - t * 0.2], [28, 1.6, -10], 52), infl: 1, n: 12 }),
+  M4: (t) => ({ ...look([60.6, 1.6, 4.6 - t * 0.06], [60.2, 1.3, -2.4], 56), n: 12 }),
+  M5: (t) => ({ ...look([20, 2.2, 8 - t * 0.2], [28, 1.4, -10], 56), infl: 1, n: 12 }),
   M8: (t) => ({ ...LIFTCAM(t + 1), lift: key([[0.3, 0], [1.0, 1.1]], t), n: 0 }),
 };
 const squad = (c, t, lift) => SQUAD.map((p, i) => GI(c, [p[0], 0, p[2]], { flip: p[0] > 0, face: { eyes: "smug", brows: "up", mouth: i % 2 ? "grin" : "smirk" }, pose: mix(idle(t, i), { r: lift > 0.3 ? LIFT : HOLD, l: lift > 0.3 ? LIFT : HOLD, bob: lift > 0.3 ? Math.sin(t * 4 + i) * 4 : 0 }) }));
-const farmers = (c, t, react) => [FARM(c, [-5.2, 0, 4.0], { flip: false, handR: react ? [] : H_FORK, face: react ? { eyes: "shock", brows: "up", mouth: "o", stache: true } : { eyes: "open", brows: "flat", mouth: "flat", stache: true }, pose: mix(idle(t, 5), { r: react ? UPA : CHEST, l: react ? UPA : HIPS }) }),
-  FARM2(c, [-6.4, 0, 3.0], { face: react ? { eyes: "shock", brows: "up", mouth: "o" } : { eyes: "open", mouth: "flat" }, pose: mix(idle(t, 6), { r: react ? UPA : HOLD, l: HIPS }) })];
+const farmers = (c, t, react) => [FARM(c, [-2.9, 0, 3.6], { flip: false, handR: react ? [] : H_FORK, face: react ? { eyes: "shock", brows: "up", mouth: "o", stache: true } : { eyes: "open", brows: "flat", mouth: "flat", stache: true }, pose: mix(idle(t, 5), { r: react ? UPA : CHEST, l: react ? UPA : HIPS }) }),
+  FARM2(c, [-3.9, 0, 2.9], { face: react ? { eyes: "shock", brows: "up", mouth: "o" } : { eyes: "open", mouth: "flat" }, pose: mix(idle(t, 6), { r: react ? UPA : HOLD, l: HIPS }) })];
 
 export const SHOTS = [
   // 0.00 hook: four soldiers lift a tank and carry it away; farmers drop their pitchforks
   { name: "M1", at: A.M1, scene: "field", p: C.M1, cam: (t) => ({ s: key([[0, 1.0], [2.8, 1.06]], t), x: 0, y: 0 }),
     mid: (t) => { const c = C.M1(t); return [...squad(c, t, key([[0, 0], [0.8, 1.1]], t)), ...farmers(c, t, t > 1.0)]; },
-    top: (t) => [<Label x={110} y={180} w={860} size={48} text="4 SOLDIERS. 1 TANK." bg="#FFE45C" s={1} rot={-3} />, <Boom x={190} y={1350} text="CLANG!" s={pop(t, 1.1, 9)} col="#FFFFFF" rot={5} size={90} w={500} />] },
+    top: (t) => [<Label x={110} y={180} w={860} size={48} text="4 SOLDIERS. 1 TANK." bg="#FFE45C" s={1} rot={-3} />, <Boom x={420} y={500} text="CLANG!" s={pop(t, 1.1, 9)} col="#FFFFFF" rot={5} size={90} w={500} />] },
   // 2.88 a secret unit: artists, designers, sound engineers
   { name: "M2", at: A.M2, scene: "field", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M2(t); return [GI(c, [1.4, 0, 2.0], { handR: H_BRUSH, pose: mix(idle(t, 1), { r: armLoop(t, [[0, CHEST], [0.3, [[212, 440], [160, 480], [220, 440], [280, 420]]], [0.6, CHEST]]), l: HIPS }) }), GI(c, [3.0, 0, 1.6], { handR: H_MIC, face: { eyes: "happy", mouth: "talk", talk: [[0, 5]] }, pose: mix(idle(t, 2), { r: CHEST, l: HIPS }) }), GI(c, [4.6, 0, 2.2], { flip: true, face: { eyes: "smug", brows: "up", mouth: "grin", glasses: true }, pose: mix(idle(t, 3), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) })]; },
@@ -94,18 +94,18 @@ export const SHOTS = [
     top: (t) => [<Label x={190} y={180} w={700} size={52} text="INFLATABLE TANKS" bg="#FFE45C" s={pop(t, 0.1, 9)} rot={-3} />, <Boom x={160} y={340} text="PSSSHHH!" s={pop(t, 0.6, 2.4)} col="#FFFFFF" rot={-4} size={90} w={700} />, <Boom x={160} y={340} text="VRRRRRM!" s={pop(t, 3.0, 9)} col="#F2C14E" rot={4} size={100} w={700} />] },
   // 13.07 the enemy general laughs: «Tanks don't appear out of nowhere»
   { name: "M4", at: A.M4, scene: "field", p: C.M4, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => [GENL(C.M4(t), [60.2, 0, -3.4], { face: t < 2.2 ? { eyes: "smug", brows: "up", mouth: "talk", talk: [[0, 2.2]], stache: true } : { eyes: "happy", brows: "up", mouth: "grin", stache: true }, pose: t < 2.2 ? mix(idle(t, 1), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 1) })],
+    mid: (t) => [GENL(C.M4(t), [60.3, 0, 0.6], { face: t < 2.2 ? { eyes: "smug", brows: "up", mouth: "talk", talk: [[0, 2.2]], stache: true } : { eyes: "happy", brows: "up", mouth: "grin", stache: true }, pose: t < 2.2 ? mix(idle(t, 1), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 1) })],
     top: (t) => [<Boom x={90} y={200} text={'"TANKS DON\'T APPEAR'} s={pop(t, 0.1, 9)} col="#FFFFFF" rot={-3} size={64} w={900} />, <Boom x={90} y={300} text={'OUT OF NOWHERE!"'} s={pop(t, 0.6, 9)} col="#FFFFFF" rot={2} size={64} w={900} />, <Boom x={210} y={1400} text="HA-HA-HA!" s={pop(t, 2.2, 9)} col="#FFE45C" rot={4} size={100} w={660} />] },
   // 16.17 his scouts see a whole armoured division — where there was none
   { name: "M5", at: A.M5, scene: "field", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M5(t); return [GENL(c, [9.4, 0, 6.4], { flip: false, handR: H_BINO, face: { eyes: "shock", brows: "up", mouth: "o", stache: true }, pose: mix(idle(t, 1), { r: BINO, l: BINO }) })]; },
+    mid: (t) => { const c = C.M5(t); return [GENL(c, [21.2, 0, 4.6], { flip: false, handR: [], face: { eyes: "shock", brows: "up", mouth: "o", stache: true }, pose: mix(idle(t, 1), { r: BINO, l: BINO }) })]; },
     top: (t) => [<Label x={130} y={180} w={820} size={48} text="A WHOLE DIVISION?!" bg="#FFFFFF" s={pop(t, 0.3, 9)} rot={-2} />, <Label x={230} y={1420} w={620} size={50} text="MOVE THE TROOPS!" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 3.4, 9)} rot={3} />] },
   // 20.71 the real army struck somewhere else
   { name: "M6", at: A.M6, scene: "field", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => { const u = ease(t / 1.2); return Card([<rect x={120} y={500} width={840} height={900} radius={30} fill="#E8DCB8" />, P_("M160 900 C300 800 450 1000 600 860 C700 780 820 900 920 820", { stroke: { width: 10, color: "#7A9A5A" } }),
       ...[0, 1, 2].map((i) => <rect x={640 + i * 70} y={600} width={56} height={36} radius={6} fill="#9AA0A8" strokeColor="#1E1418" strokeWidth={4} />), <text x={600} y={650} width={300} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={36} color="#8A8A8A">FAKE</text>,
       P_(`M300 1350 L${lerp(300, 260, u)} ${lerp(1350, 760, u)}`, { stroke: { width: 30, color: "#2F5FA8", cap: "round" } }), P_(`M${lerp(300, 260, u) - 40} ${lerp(1350, 760, u) + 40} L${lerp(300, 260, u)} ${lerp(1350, 760, u)} L${lerp(300, 260, u) + 40} ${lerp(1350, 760, u) + 40}`, { stroke: { width: 30, color: "#2F5FA8", cap: "round", join: "round" } }),
-      <text x={120} y={1300} width={400} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={44} color="#2F5FA8">REAL ARMY</text>], "STRIKE SOMEWHERE ELSE"); } },
+      <text x={150} y={1300} width={400} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={44} color="#2F5FA8">REAL ARMY</text>], "STRIKE SOMEWHERE ELSE"); } },
   // 22.40 they pulled it off more than twenty times
   { name: "M7", at: A.M7, scene: "field", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => Card([<Label x={290} y={800} w={500} size={150} text={String(Math.min(20, Math.round(key([[0, 1], [1.8, 20]], t)))) + "+"} bg="#FFE45C" s={1} rot={-3} />, <Label x={240} y={1150} w={600} size={60} text="TIMES" bg="#FFFFFF" s={1} rot={2} />], "THE GHOST ARMY") },
