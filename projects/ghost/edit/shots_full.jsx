@@ -99,7 +99,7 @@ export const SHOTS = [
   // 16.17 his scouts see a whole armoured division — where there was none
   { name: "M5", at: A.M5, scene: "field", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     mid: (t) => { const c = C.M5(t); return [GENL(c, [21.2, 0, 4.6], { flip: false, handR: [], face: { eyes: "shock", brows: "up", mouth: "o", stache: true }, pose: mix(idle(t, 1), { r: BINO, l: BINO }) })]; },
-    top: (t) => [<Label x={130} y={180} w={820} size={48} text="A WHOLE DIVISION?!" bg="#FFFFFF" s={pop(t, 0.3, 9)} rot={-2} />, <Label x={230} y={1420} w={620} size={50} text="MOVE THE TROOPS!" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 3.4, 9)} rot={3} />] },
+    top: (t) => [<Label x={130} y={180} w={820} size={48} text="A WHOLE DIVISION?!" bg="#FFFFFF" s={pop(t, 0.3, 9)} rot={-2} />, <Label x={230} y={330} w={620} size={50} text="MOVE THE TROOPS!" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 3.4, 9)} rot={3} />] },
   // 20.71 the real army struck somewhere else
   { name: "M6", at: A.M6, scene: "field", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
     top: (t) => { const u = ease(t / 1.2); return Card([<rect x={120} y={500} width={840} height={900} radius={30} fill="#E8DCB8" />, P_("M160 900 C300 800 450 1000 600 860 C700 780 820 900 920 820", { stroke: { width: 10, color: "#7A9A5A" } }),
