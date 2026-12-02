@@ -77,7 +77,7 @@ const EXT = EXTRA.map((_, i) => MK("ex" + i, 1.55 + (i % 3) * 0.08, i % 2 ? HAIR
 const lie = (F, c, Pp, opt = {}, H = 1.62) => F(c, [Pp[0], (Pp[1] || 0) - H * 0.4, Pp[2]], { ...opt, anim: [{ property: "rotation", from: opt.dir ?? 90, to: opt.dir ?? 90, at: 0, duration: 0.02 }] });
 // sitting on the ground/floor: legs forward, hips dropped to the floor
 const SITG = { legL: [[255, 690], [210, 720], [150, 740], [96, 736]], legR: [[345, 690], [300, 735], [240, 760], [186, 752]] };
-const sitg = (F, c, Pp, opt = {}, H = 1.62) => F(c, [Pp[0], (Pp[1] || 0) - H * 0.28, Pp[2]], { ...opt, pose: { ...SITG, ...(opt.pose || {}) } });
+const sitg = (F, c, Pp, opt = {}, H = 1.62) => F(c, [Pp[0], (Pp[1] || 0) - H * 0.28, Pp[2]], { ...opt, pose: { ...(opt.pose || {}), ...SITG } });
 
 // ---- props (local toon px, hand at 300,300) ----
 const H_CANDY = [<rect x={240} y={230} width={120} height={110} radius={14} fill="#E8407A" strokeColor={INK} strokeWidth={6} />, ...[[262, 262, "#FFE45C"], [300, 290, "#6AD0FF"], [336, 260, "#9AE070"], [282, 318, "#FFFFFF"], [330, 316, "#FF9A3A"]].map(([x, y, c]) => P_(circ(x, y, 13, 10), { fill: c, stroke: { width: 4, color: INK } }))];
@@ -239,8 +239,8 @@ export const SHOTS = [
     mid: (t) => { const c = look([24.2, 1.35, 4.2], [22.2, 1.3, 0], 44); return [GIRL(c, [22.2, -0.15, sZ(22.2)], { face: { eyes: "shock", brows: "up", mouth: "teeth", look: [0, -1] }, pose: { r: armLoop(t, [[0, CHEER], [0.25, WAVE], [0.5, CHEER]]), l: armLoop(t + 0.12, [[0, CHEER], [0.25, WAVE], [0.5, CHEER]]), bob: Math.abs(Math.sin(t * 9)) * -12 } }), ...Water(c, 22.2, sZ(22.2) + 0.5, t)]; },
     top: (t) => [BoomC(t, 0.1, tr("Я ЗДЕСЬ!", "DOWN HERE!"), "#FFFFFF", 100)] },
   // 74.9 from above, the jungle is a roof — the planes leave
-  { name: "J28", at: AT("J28"), scene: "sky", p: (t) => SKY({ ...look([-30 + t * 3, 150, 150], [-20 + t * 3, 10, 0], 48), plane: planeAt(-160 + t * 34, 50, 0, 0, 0), storm: 0 }), cam: () => C0,
-    mid: (t) => { const c = look([-30 + t * 3, 150, 150], [-20 + t * 3, 10, 0], 48), p = proj(c, -20, 6, 10); return [P_(circ(p.px, p.py, 40, 26), { stroke: { width: 8, color: "#FFE45C" } }), P_(`M${p.px} ${p.py - 30} L${p.px} ${p.py - 150}`, { stroke: { width: 10, color: "#FFE45C", cap: "round" } }), <Label x={p.px - 140} y={p.py - 250} w={280} size={44} text={tr("ОНА ТУТ", "SHE'S HERE")} bg="#FFE45C" s={pop(t, 0.6, 99)} rot={0} />]; },
+  { name: "J28", at: AT("J28"), scene: "sky", p: (t) => SKY({ ...look([-30 + t * 3, 100, 110], [-20 + t * 3, 10, 0], 50), plane: planeAt(-160 + t * 34, 50, 0, 0, 0), storm: 0 }), cam: () => C0,
+    mid: (t) => { const c = look([-30 + t * 3, 100, 110], [-20 + t * 3, 10, 0], 50), p = proj(c, -20, 6, 10); return [P_(circ(p.px, p.py, 40, 26), { stroke: { width: 8, color: "#FFE45C" } }), P_(`M${p.px} ${p.py - 30} L${p.px} ${p.py - 150}`, { stroke: { width: 10, color: "#FFE45C", cap: "round" } }), <Label x={p.px - 140} y={p.py - 250} w={280} size={44} text={tr("ОНА ТУТ", "SHE'S HERE")} bg="#FFE45C" s={pop(t, 0.6, 99)} rot={0} />]; },
     top: (t) => [LabelL(t, 0.3, tr("СВЕРХУ — КРЫША", "FROM ABOVE: A ROOF"), "#FFFFFF", 52)] },
   // 78.6 she finds a row of seats — checks if mom is there. She isn't.
   { name: "J29", at: AT("J29"), scene: "jungle", p: (t) => look([32.2, 1.5, 1.4], [30.0, 0.8, -3.2], 46), cam: () => C0,
@@ -296,13 +296,13 @@ export const SHOTS = [
   // 124.1 they think she's a river spirit
   { name: "J42", at: AT("J42"), scene: "jungle", p: (t) => ({ ...look([124.6, 1.75, -10.6], [123.3, 1.2, -12.5], 46), can: 0 }), cam: () => C0,
     mid: (t) => { const c = look([124.6, 1.75, -10.6], [123.3, 1.2, -12.5], 46), p = proj(c, 123.3, 1.8, -12.5); return [P_(circ(p.px, p.py, 260 + Math.sin(t * 6) * 15, 320), { fill: "#CFF4FF", opacity: 0.35 }), sitg(GIRL, c, [123.3, 1.0, -12.5], { tint: "#E0D8C8", face: { eyes: "open", brows: "sad", mouth: "flat" }, pose: { r: HUG, l: DOWN } })]; },
-    top: (t) => [BoomC(t, 0.25, tr("РЕЧНОЙ ДУХ?!", "A RIVER SPIRIT?!"), "#CFF4FF", 96)] },
+    top: (t) => [BoomC(t, 0.25, tr("РЕЧНОЙ ДУХ?!", "A RIVER SPIRIT?!"), "#CFF4FF", 84, 260, -4, 560)] },
   // 126.0 "I'm from the plane"
   { name: "J43", at: AT("J43"), scene: "jungle", p: (t) => ({ ...look([124.5, 1.55, -10.7], [123.3, 1.25, -12.5], 44), can: 0 }), cam: () => C0,
     mid: (t) => { const c = look([124.5, 1.55, -10.7], [123.3, 1.25, -12.5], 44); return [sitg(GIRL, c, [123.3, 1.0, -12.5], { face: { eyes: "open", brows: "up", mouth: "talk", talk: [[0.4, 1.6]] }, pose: { r: SHOW, l: DOWN } })]; },
-    top: (t) => [BoomC(t, 0.35, tr("«Я ИЗ САМОЛЁТА»", "\"I WAS ON THE PLANE\""), "#FFFFFF", 84)] },
+    top: (t) => [BoomC(t, 0.35, tr("«Я ИЗ САМОЛЁТА»", "\"I WAS ON THE PLANE\""), "#FFFFFF", 64, 220, -4, 540)] },
   // 127.9 one of 92
-  { name: "J44", at: AT("J44"), scene: "sky", p: (t) => SKY({ ...look([0, 160 - t * 4, 220], [0, 40, 0], 50), storm: 0 }), cam: () => C0,
+  { name: "J44", at: AT("J44"), scene: "sky", p: (t) => SKY({ ...look([0, 110 - t * 3, 170], [0, 30, 0], 50), storm: 0 }), cam: () => C0,
     mid: () => [], top: (t) => [<rect x={0} y={0} width={1920} height={1080} fill="#0A1018" opacity={0.45} />, ...Grid92(t, 0.2), BoomC(t, 0.3, tr("1 ИЗ 92", "1 OF 92"), "#FFE45C", 130, 150, 0)] },
   // 131.0 years later: a biologist, like her parents
   { name: "J45", at: AT("J45"), scene: "jungle", p: (t) => look([-58.6, 1.55, 0.8 - t * 0.08], [-60.4, 1.25, -3.6], 44), cam: () => C0,
