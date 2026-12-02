@@ -1,6 +1,6 @@
 // «Шумовые полосы» — 31.85 s, Dipper. Three.js set: scenes3.js (highway).
 import { Toon, OUTFIT, INK } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/char.jsx";
-import { armSeq, armLoop, gesture, stand as idle, walk, crouch, jump, laughPose, mix, along } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/motion.mjs";
+import { armSeq, armLoop, gesture, stand as idle, walk, crouch, jump, laughPose, mix, along, kneeUp } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/motion.mjs";
 OUTFIT.dor = { body: "#F26A1E", shade: "#C84E10", hat: null };
 OUTFIT.boss = { body: "#3A3A4A", shade: "#26262E", hat: null, tie: "#D21E34" };
 OUTFIT.drv = { body: "#6AB8EE", shade: "#3A88C0", hat: null };
@@ -40,6 +40,7 @@ const Sparks = (st, t, seed = 0) => [0, 1, 2].map((i) => { const a = (rnd(Math.f
 
 // ---- looks & props ----
 const DOWN = [[212, 440], [192, 540], [178, 630], [176, 700]], HIPS = [[212, 440], [120, 520], [120, 600], [190, 610]], UPA = [[212, 440], [120, 420], [110, 330], [138, 246]];
+const REACH_ = [[212, 440], [130, 460], [70, 470], [20, 450]];
 const HOLD = [[212, 440], [170, 540], [230, 560], [290, 540]], CHEST = [[212, 440], [170, 520], [225, 545], [280, 530]], WHEEL = [[212, 440], [180, 470], [240, 470], [290, 450]];
 const HARDHAT = [P_("M140 130 C140 20 460 20 460 130 Z", { fill: "#F2C14E", stroke: { width: 8, color: INK } }), P_("M110 130 L490 130", { stroke: { width: 14, color: "#E8A820", cap: "round" } }), P_("M300 30 L300 125", { stroke: { width: 8, color: "#E8A820" } })];
 const VEST = [P_("M180 450 L420 450 L430 600 L170 600 Z", { fill: "#F2E01E", stroke: { width: 6, color: INK } }), P_("M175 520 L425 520", { stroke: { width: 14, color: "#E8E8E8" } })];
@@ -55,77 +56,111 @@ const DOR = MK("dor", 1.75, [...VEST, ...HARDHAT], { eyes: "smug", brows: "up", 
 const BOSS = MK("boss", 1.78, (o) => (o.party ? PARTY : WHITEHAT), { eyes: "smug", brows: "smug", mouth: "grin", stache: true });
 const DRV = MK("drv", 1.7, HAIR, { eyes: "squint", brows: "flat", mouth: "flat" });
 // a sleepy driver head in the car window (screen space over the car)
-const Driver = (c, carP, t, who = "drv", sleep = true, jolt = 0) => { const o = { sit: true, face: jolt > 0 ? { eyes: "shock", brows: "up", mouth: "o", sweat: true } : sleep ? { eyes: "happy", brows: "flat", mouth: "o" } : { eyes: "open", brows: "flat", mouth: "flat" }, pose: { l: WHEEL, r: WHEEL } };
-  const Q = who === "boss" ? BOSS : DRV; const z = carP[1] - 0.95, x = carP[0] - 0.2;
-  const win = proj(c, x, 1.0, z), bot = proj(c, x, 0.42, z), a1 = proj(c, x - 0.9, 1.0, z), a2 = proj(c, x + 0.9, 1.0, z), w = Math.abs(a2.px - a1.px);
-  return [Q(c, [x, 0.35 + (jolt > 0 ? Math.abs(Math.sin(t * 40)) * 0.08 : 0), z], o), <rect x={Math.min(a1.px, a2.px)} y={win.py} width={w} height={Math.max(10, bot.py - win.py)} radius={10} fill="#9A1E2A" />, <rect x={Math.min(a1.px, a2.px)} y={win.py} width={w} height={8} fill="#6A1218" />]; };
 const Zz = (x, y, t) => [0, 1, 2].map((i) => { const u = (t * 0.6 + i / 3) % 1; return <text x={x + u * 40} y={y - u * 120} width={200} fontFamily="Montserrat" fontWeight={800} fontSize={40 + i * 10} color="#FFFFFF" strokeColor={INK} strokeWidth={5} opacity={1 - u}>Z</text>; });
 const Card = (lines, title) => [<rect x={0} y={0} width={1080} height={1920} fill="#0B2440" />, ...Array.from({ length: 14 }, (_, i) => <rect x={i * 80} y={0} width={2} height={1920} fill="#1A4F80" />), ...Array.from({ length: 24 }, (_, i) => <rect x={0} y={i * 80} width={1080} height={2} fill="#1A4F80" />),
   title ? <Label x={90} y={240} w={900} size={46} text={title} bg="#FFE45C" s={1} rot={-2} /> : null, ...lines];
 
-const A = { M1: 0, M2: 4.76, M3: 8.24, M4: 11.2, M5: 14.27, M6: 18.93, M7: 21.33, M8: 23.52, M9: 26.12, M10: 29.6, M11: 31.85 };
+// ---------- cab interior overlay (passenger-seat view, driver on the left) ----------
+const jit = (t, a) => [(Math.sin(t * 83) + Math.sin(t * 131)) * a, (Math.cos(t * 97) + Math.sin(t * 61)) * a];
+function Cab({ t, who = "drv", sleep = 0, shake = 0, wake = false, steer = 0, party = false, spill = 0 }) {
+  const [dx, dy] = jit(t, shake * 9), nod = sleep * (12 + Math.sin(t * 2.2) * 8), sw = Math.sin(t * 3) * 12 + shake * Math.sin(t * 40) * 35;
+  const face = wake ? { eyes: "shock", brows: "up", mouth: "o", sweat: true } : sleep > 0.5 ? { eyes: "happy", brows: "flat", mouth: "o" } : { eyes: "open", brows: "flat", mouth: "flat" };
+  const Q = who === "boss" ? "boss" : "drv", hold = who === "boss" ? (party ? PARTY : WHITEHAT) : HAIR;
+  return <frame x={dx} y={dy} width={1080} height={1920} layout="none">
+    <rect x={-40} y={-40} width={1160} height={330} fill="#1E1A22" /><rect x={-40} y={270} width={1160} height={14} fill="#2E2A34" />
+    {P_("M1080 270 L1080 1300 L960 1300 L1010 270 Z", { fill: "#1E1A22" })}
+    <frame x={1080 * 0.5 - 40} y={270} width={80} height={200} layout="none" origin="top" animate={S(1, sw)}><rect x={38} y={0} width={4} height={90} fill="#E8E8E8" />{P_("M40 90 L10 150 L25 150 L0 200 L80 200 L55 150 L70 150 Z", { fill: "#3F9A4A", stroke: { width: 4, color: INK } })}</frame>
+    {party ? [0, 1, 2].map((i) => [P_(`M${760 + i * 90} ${900 - i * 40} L${790 + i * 80} 1200`, { stroke: { width: 3, color: "#E8E8E8" } }), P_(circ(760 + i * 90, 860 - i * 40 + Math.sin(t * 3 + i) * 10, 55, 68), { fill: ["#E86A9A", "#FFE45C", "#6AB8EE"][i], stroke: { width: 6, color: INK } })]).flat() : null}
+    <Toon env="skin" x={-60} y={470 + nod} s={1.25} o={Q} dur={4} sit face={face} hold={hold} pose={{ l: [[212, 440], [210, 560], [300, 600], [380, 560]], r: [[388, 440], [420, 560], [400, 620], [380, 600]], lean: -nod * 0.6 }} anim={[{ property: "rotation", from: sleep * 10, to: sleep * 10, at: 0, duration: 0.02 }]} />
+    <rect x={-40} y={1180} width={1160} height={800} fill="#2A2A30" /><rect x={-40} y={1170} width={1160} height={30} fill="#3A3A42" />
+    {[0, 1].map((i) => [P_(circ(620 + i * 170, 1330, 66, 66), { fill: "#111116", stroke: { width: 6, color: "#6A6A74" } }), P_(`M${620 + i * 170} 1330 L${620 + i * 170 + Math.cos(-2.4 + (i ? 1.2 : 0.4) + shake * Math.sin(t * 50) * 0.3) * 52} ${1330 + Math.sin(-2.4 + (i ? 1.2 : 0.4)) * 52}`, { stroke: { width: 6, color: "#FF5A4A", cap: "round" } })]).flat()}
+    <rect x={880} y={1080} width={70} height={100} radius={10} fill="#FFFFFF" strokeColor={INK} strokeWidth={5} />{spill > 0 ? P_(`M915 1080 C${900 - spill * 60} ${1020 - spill * 80} ${860 - spill * 140} ${1060 - spill * 30} ${820 - spill * 160} 1180`, { stroke: { width: 22, color: "#6A3A1A", cap: "round" }, opacity: 0.9 }) : null}
+    <frame x={110} y={960} width={440} height={440} layout="none" origin="center" animate={S(1, steer * 60 + shake * Math.sin(t * 45) * 8)}>{P_(circ(220, 220, 200, 200), { stroke: { width: 36, color: "#16161A" } })}{P_("M30 220 L410 220 M220 220 L220 420", { stroke: { width: 30, color: "#16161A", cap: "round" } })}{P_(circ(220, 220, 44, 44), { fill: "#2A2A30", stroke: { width: 6, color: "#444" } })}</frame>
+  </frame>;
+}
+
+const A = { M1: 0, M2: 2.74, M3: 4.76, M4: 8.24, M5: 11.2, M6: 14.27, M7: 16.41, M8: 18.93, M9: 21.33, M10: 23.52, M10b: 24.6, M11: 26.12, M11b: 28.0, M12: 29.6, M13: 31.85 };
 export const T = 32.05;
 export const CAP_Y = 1730;
 const G = { grade: 2 };
 const look = (eye, tgt, fov = 55) => ({ cx: eye[0], cy: eye[1], cz: eye[2], tx: tgt[0], ty: tgt[1], tz: tgt[2], fov, ...G });
-const drift = (t, t0, t1) => { const u = cl((t - t0) / (t1 - t0)); return [lerp(0.4, 2.55, ease(u)), u > 0 && u < 1 ? -0.12 : 0]; };
-const CHASE = (x, t) => look([x - 1.0, 1.7, -3.6], [x + 0.8, 1.0, 1.4], 62);
+const PX = 52;
+// car path (x along road, z lane): drifting to the shoulder (z 2.3 = right wheels on the grooves), then a swerve back
+const pathDrift = (t, x0, sp, t0, t1, zEnd = 2.3) => { const x = x0 + t * sp, u = cl((t - t0) / (t1 - t0)); return [x, lerp(0.4, zEnd, ease(u)), u > 0 && u < 1 ? -0.1 : 0]; };
+const POV = (car) => look([car[0] + 0.3, 1.25, car[1] + 0.35], [car[0] + 22, 0.9, car[1] + 0.35 + (car[2] ? 2.5 : 0)], 64);
 export const C = {
-  M1: (t) => { const x = -20 + t * 9, [z, yaw] = drift(t, 0.2, 1.4); return { ...CHASE(x, t), night: 1, car: [x, z, yaw], shake: t > 1.3 && t < 3.2 ? 1 : 0 }; },
-  M2: (t) => ({ ...look([-10.4, 1.6, 9.6 - t * 0.1], [-10.4, 1.1, 3.0], 58), mill: 1, millx: t * 0.4 }),
-  M4: (t) => { const x = -20 + t * 9, [z, yaw] = drift(t, 0.4, 2.8); return { ...CHASE(x, t), night: 1, car: [x, z, yaw] }; },
-  M6: (t) => { const x = -20 + t * 9; return { ...CHASE(x, t), night: 1, car: [x, 0.4, 0] }; },
-  M7: (t) => { const x = -20 + t * 9, [z, yaw] = drift(t, 0.3, 1.8); return { ...CHASE(x, t), night: 1, car: [x, z, yaw] }; },
-  M8: (t) => { const x = 13 + Math.min(t, 0.5) * 6; return { ...look([x + 1.0, 1.7, -2.0], [x + 0.4, 1.0, 3.0], 62), night: 1, car: [x, 2.6, 0], shake: t < 1.8 ? 1 : 0 }; },
-  M9: (t) => ({ ...look([-10.4, 1.6, 9.6 - t * 0.1], [-10.4, 1.2, 3.0], 58) }),
+  // day: the mill cuts grooves (only behind it)
+  M1: (t) => { const mx = -14 + t * 1.6; return { ...look([mx + 3.0, 1.0, 5.6], [mx - 0.6, 0.7, 2.7], 58), millpos: mx, mill: 1, cut: mx - 1.3, pov: 0 }; },
+  M2: (t) => ({ ...look([-12.5, 1.6, 7.6 - t * 0.1], [-11.0, 1.0, 2.7], 58), millpos: -9.6, mill: 0, cut: -10.9 }),
+  M3: (t) => ({ ...look([-11.8, 1.5, 6.8 - t * 0.08], [-10.6, 1.2, 2.8], 56), millpos: -9.6, mill: 0, cut: -10.9 }),
+  M4: (t) => { const car = [10 + t * 8, 0.4, 0]; return { ...POV(car), night: 1, car, pov: 1 }; },
+  M5: (t) => { const car = pathDrift(t, 20, 8, 0.2, 2.6); return { ...look([car[0] - 7, 5.5, car[1] - 1.2], [car[0] + 6, 0, car[1] + 1.2], 52), night: 1, car }; },
+  M6: (t) => { const car = [26 + t * 8, 2.3, 0]; return { ...look([car[0] + 3.0, 0.7, 5.0], [car[0] + 1.2, 0.3, 2.8], 52), night: 1, car, shake: 1 }; },
+  M7: (t) => { const car = [62 + t * 8, lerp(2.3, 0.4, ease(cl((t - 0.9) / 1.0))), t > 0.9 && t < 1.9 ? 0.12 : 0]; return { ...POV(car), night: 1, car, pov: 1 }; },
+  M8: (t) => { const car = [10 + t * 8, 0.4, 0]; return { ...POV(car), night: 1, car, pov: 1 }; },
+  M9: (t) => { const car = pathDrift(t, PX - 30, 9, 0.2, 2.0); return { ...look([car[0] - 7, 5.5, car[1] - 1.2], [car[0] + 7, 0, car[1] + 1.4], 52), night: 1, car }; },
+  M10: (t) => { const car = [PX - 9 + t * 9, 2.3, 0]; return { ...POV(car), night: 1, car, pov: 1 }; },
+  M10b: (t) => { const x = PX - 7 + t * 9, car = [x, lerp(2.3, 0.6, ease(cl(t / 0.9))), t < 0.9 ? 0.14 : 0]; return { ...look([PX + 10, 1.5, -1.6], [PX - 3, 0.9, 2.6], 50), night: 1, car, shake: t < 0.6 ? 1 : 0 }; },
+  M11: (t) => ({ ...look([-11.0, 1.5, 8.2 - t * 0.08], [-11.0, 1.2, 3.0], 56), car: [-6.5, 0.6, Math.PI * 0.02], millpos: -12.5 }),
+  M11b: (t) => ({ ...look([-24 + t * 2, 6.5, -1.5], [-12 + t * 2, 0, 2.7], 50), mill: 1, column: 1, millx: t * 2.0, cut: -14 + t * 2 - 1.3 }),
+  M12: (t) => ({ ...look([-11.0, 1.5, 8.2 - t * 0.06], [-11.0, 1.2, 3.0], 56), millpos: -12.5 }),
 };
-const hl = (c, x, z) => { const p = proj(c, x + 2.2, 0.8, z); return P_(`M${p.px} ${p.py} L${p.px + 900} ${p.py - 120} L${p.px + 900} ${p.py + 260} Z`, { fill: "#FFF2C0", opacity: 0.18 }); };
+const DUST = (c, mx, t) => Array.from({ length: 6 }, (_, k) => { const u = (t * 2 + k / 6) % 1, p = proj(c, mx - 1.3 - u * 0.6, 0.2 + u * 0.6, 2.7 + Math.sin(k * 3) * 0.3); return P_(circ(p.px, p.py, 14 + u * 30, 14 + u * 30), { fill: "#E8D8B8", opacity: 0.7 * (1 - u) }); });
+const BIGPOLE = (c) => null;
 
 export const SHOTS = [
-  // 0.00 hook: a sleepy driver drifts onto the shoulder grooves — DRRRR! — and jolts awake
-  { name: "M1", at: A.M1, scene: "hwy", p: C.M1, cam: (t) => ({ s: 1.0, x: t > 1.3 && t < 3.2 ? Math.sin(t * 80) * 10 : 0, y: t > 1.3 && t < 3.2 ? Math.sin(t * 67) * 6 : 0 }),
-    mid: (t) => { const c = C.M1(t), car = c.car; return [...Driver(c, car, t, "drv", t < 1.3, t > 1.3 ? 1 : 0), ...(t < 1.3 ? Zz(500, 1000, t) : [])]; },
-    top: (t) => [<Label x={40} y={180} w={1000} size={40} text="ЗАЧЕМ ЭТИ ПОЛОСЫ НА ОБОЧИНЕ?" bg="#FFE45C" s={1} rot={-3} />, <Boom x={160} y={1250} text="ДРРРРРР!" s={t > 1.3 ? pop(t, 1.3, 9) : 0} col="#FFE45C" rot={-5} size={130} w={760} />] },
-  // 4.76 the boss: «Деньги в канаву!» — laughs at the road worker cutting grooves
-  { name: "M2", at: A.M2, scene: "hwy", p: C.M2, enter: "whip", cam: (t) => ({ s: 1.0, x: Math.sin(t * 50) * 2, y: 0 }),
-    mid: (t) => { const c = C.M2(t); return [DOR(c, [-11.2, 0, 4.4], { face: { eyes: "smug", brows: "up", mouth: "smirk" }, pose: mix(idle(t, 1), { r: HOLD, l: HIPS }) }), BOSS(c, [-9.4, 0, 4.8], { flip: true, face: t < 2.8 ? { eyes: "smug", brows: "up", mouth: "talk", talk: [[0, 2.8]], stache: true } : { eyes: "happy", brows: "up", mouth: "grin", stache: true }, pose: t < 2.8 ? mix(idle(t, 2), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 2) })]; },
-    top: (t) => [<Label x={290} y={190} w={500} size={52} text="НАЧАЛЬНИК" bg="#FFFFFF" s={pop(t, 0.2, 9)} rot={-3} />, <Boom x={110} y={330} text="ДЕНЬГИ В КАНАВУ!" s={pop(t, 1.6, 9)} col="#FFFFFF" rot={-3} size={84} w={860} />, <Boom x={200} y={1350} text="ХА-ХА-ХА!" s={pop(t, 2.8, 9)} col="#FFE45C" rot={4} size={100} w={680} />] },
-  // 8.24 at night drivers fall asleep at the wheel
-  { name: "M3", at: A.M3, scene: "hwy", p: C.M4, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M4(t); return [...Driver(c, c.car, t, "drv", true), ...Zz(520, 980, t)]; },
-    top: (t) => [<Label x={330} y={190} w={420} size={60} text="02:47" bg="#FFFFFF" s={pop(t, 0.1, 9)} rot={-3} />] },
-  // 11.20 the car drifts right — one second to the ditch
-  { name: "M4", at: A.M4, scene: "hwy", p: C.M4, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M4(t + 0.4); return [...Driver(c, c.car, t, "drv", true), ...Zz(560, 980, t)]; },
-    top: (t) => [<Label x={290} y={190} w={500} size={60} text="1 СЕКУНДА" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 1.6, 9)} rot={-3} />] },
-  // 14.27 how grooves work: like an alarm clock
-  { name: "M5", at: A.M5, scene: "hwy", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    top: (t) => { const u = cl((t - 0.6) / 1.6), wx = lerp(300, 720, u), hit = u > 0.55; return Card([<rect x={120} y={700} width={840} height={360} radius={20} fill="#3A3A44" />, ...Array.from({ length: 12 }, (_, i) => <rect x={600 + i * 30} y={700} width={14} height={360} fill="#1A1A20" />),
-      <rect x={570} y={700} width={10} height={360} fill="#F4F4F0" />, P_(circ(wx, 880, 70, 70), { fill: "#1E1418", stroke: { width: 10, color: "#9FE4FF" } }), hit ? P_(`M${wx - 110} 760 l-40 -40 M${wx + 110} 760 l40 -40 M${wx} 790 l0 -70`, { stroke: { width: 12, color: "#FFE45C", cap: "round" } }) : null,
-      <text x={600} y={1080} width={360} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={36} color="#9FE4FF">КАНАВКИ</text>, hit ? <Label x={240} y={1220} w={600} size={60} text="ДРРРРР = ⏰" bg="#FFE45C" s={pop(t, 1.6, 9)} rot={-2} /> : null], "КАК ЭТО РАБОТАЕТ"); } },
-  // 18.93 a month later the boss drives home from the office party
-  { name: "M6", at: A.M6, scene: "hwy", p: C.M6, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M6(t); return [...Driver(c, c.car, t, "boss", false)]; },
-    top: (t) => [<Label x={190} y={190} w={700} size={52} text="ЧЕРЕЗ МЕСЯЦ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />, <Label x={230} y={330} w={620} size={50} text="С КОРПОРАТИВА 🎉" bg="#E86A9A" fg="#FFFFFF" s={pop(t, 0.9, 9)} rot={3} />] },
-  // 21.33 eyes closed, the car drifts right
-  { name: "M7", at: A.M7, scene: "hwy", p: C.M7, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M7(t); return [...Driver(c, c.car, t, "boss", true), ...Zz(540, 980, t)]; },
-    top: () => [] },
-  // 23.52 DRRRRR! he wakes a metre from the pole
-  { name: "M8", at: A.M8, scene: "hwy", p: C.M8, enter: "cut", cam: (t) => ({ s: 1.0, x: t < 1.8 ? Math.sin(t * 80) * 14 : 0, y: t < 1.8 ? Math.sin(t * 67) * 8 : 0 }),
-    mid: (t) => { const c = C.M8(t); return [...Driver(c, c.car, t, "boss", false, t < 1.8 ? 1 : 0)]; },
-    top: (t) => [<Boom x={140} y={240} text="ДРРРРРР!" s={pop(t, 0.02, 9)} col="#FFE45C" rot={-5} size={130} w={800} />, <Label x={290} y={1480} w={500} size={64} text="1 МЕТР" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 1.6, 9)} rot={3} />] },
-  // 26.12 next morning: the order — grooves on every highway; bonus for the road worker
-  { name: "M9", at: A.M9, scene: "hwy", p: C.M9, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M9(t); return [DOR(c, [-11.2, 0, 4.4], { face: t > 3.4 ? { eyes: "happy", brows: "up", mouth: "grin" } : { eyes: "smug", brows: "up", mouth: "smirk" }, handR: t > 3.4 ? H_CASH : [], handL: t > 5.0 ? H_CLOCK : [], pose: mix(idle(t, 1), { r: t > 3.4 ? CHEST : HIPS, l: t > 5.0 ? CHEST : HIPS }) }), BOSS(c, [-9.4, 0, 4.8], { flip: true, handR: t < 3.4 ? H_PEN : [], face: { eyes: "open", brows: "sad", mouth: "flat", stache: true }, pose: mix(idle(t, 2), { r: CHEST, l: HIPS }) })]; },
-    top: (t) => [<Label x={110} y={190} w={860} size={46} text="ПРИКАЗ: НА ВСЕ ТРАССЫ" bg="#FFFFFF" s={pop(t, 0.6, 9)} rot={-3} />, <Label x={290} y={1480} w={500} size={60} text="ПРЕМИЯ" bg="#8FD06A" s={pop(t, 3.5, 9)} rot={3} />] },
-  // 29.60 ...and a new alarm clock
-  { name: "M10", at: A.M10, scene: "hwy", p: C.M9, enter: "cut", cam: () => ({ s: 1.08, x: 0, y: 0 }),
-    mid: (t) => { const c = C.M9(t + 3.5); return [DOR(c, [-11.2, 0, 4.4], { face: { eyes: "happy", brows: "up", mouth: "grin" }, handL: H_CLOCK, pose: mix(idle(t, 1), { r: HIPS, l: CHEST }) })]; },
-    top: (t) => [<Label x={190} y={190} w={700} size={56} text="И БУДИЛЬНИК ⏰" bg="#FFE45C" s={pop(t, 0.3, 9)} rot={-3} />] },
+  // 0.00 the road worker's mill cuts thousands of grooves into the shoulder; dust flies
+  { name: "M1", at: A.M1, scene: "hwy", p: C.M1, cam: (t) => ({ s: key([[0, 1.0], [2.7, 1.06]], t), x: Math.sin(t * 60) * 3, y: Math.sin(t * 47) * 2 }),
+    mid: (t) => { const c = C.M1(t), mx = c.millpos; return [...DUST(c, mx, t), DOR(c, [mx + 0.6, 0, 3.8], { flip: true, face: { eyes: "smug", brows: "up", mouth: "smirk", look: [-1, 0.5] }, pose: mix(walk(t, 0.8, 0.5), { r: CHEST, l: CHEST }) })]; },
+    top: (t) => [<Label x={40} y={180} w={1000} size={40} text="ЗАЧЕМ ЭТИ ПОЛОСЫ НА ОБОЧИНЕ?" bg="#FFE45C" s={1} rot={-3} />, <Boom x={560} y={560} text="ВЖЖЖЖ!" s={Math.floor(t * 4) % 2 ? 1 : 0.92} col="#FFFFFF" rot={6} size={80} w={460} />] },
+  // 2.74 the boss walks onto the grooves, stomps, scowls
+  { name: "M2", at: A.M2, scene: "hwy", p: C.M2, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    mid: (t) => { const c = C.M2(t), b = along(t, 0, 0.9, [-12.9, 0, 3.8], [-12.0, 0, 2.9]); return [DOR(c, [-10.3, 0, 4.0], { flip: true, face: { eyes: "open", brows: "up", mouth: "flat", look: [-1, 0] }, pose: mix(idle(t, 1), { r: HOLD, l: HIPS }) }),
+      BOSS(c, b, { face: { eyes: "squint", brows: "angry", mouth: "flat", stache: true, look: [0, 1] }, pose: b[3] ? walk(t, 1.0, 0.6) : mix(idle(t, 2), kneeUp(Math.abs(Math.sin(t * 6)) * 0.6, "r"), { r: HIPS, l: HIPS }) })]; },
+    top: (t) => [t > 1.3 ? <Boom x={280} y={1380} text="ТОП! ТОП!" s={pop(t, 1.3, 9)} col="#FFFFFF" rot={5} size={90} w={520} /> : null] },
+  // 4.76 «Кто вообще ездит по обочине? Деньги в канаву!» — kicks the mill, laughs
+  { name: "M3", at: A.M3, scene: "hwy", p: C.M3, enter: "cut", cam: (t) => ({ s: 1.0, x: t > 1.6 && t < 1.8 ? 10 : 0, y: 0 }),
+    mid: (t) => { const c = C.M3(t); return [DOR(c, [-9.4, 0, 3.9], { flip: true, face: t > 1.7 ? { eyes: "shock", brows: "up", mouth: "o" } : { eyes: "open", brows: "flat", mouth: "flat" }, pose: mix(idle(t, 1), { r: t > 1.7 ? [[212, 440], [150, 400], [180, 320], [230, 280]] : HOLD, l: HIPS }) }),
+      BOSS(c, [-11.0, 0, 3.4], { flip: true, face: t < 2.6 ? { eyes: "squint", brows: "angry", mouth: "talk", talk: [[0, 2.6]], stache: true } : { eyes: "happy", brows: "up", mouth: "grin", stache: true }, pose: t > 1.4 && t < 1.9 ? mix(idle(t, 2), kneeUp(1, "l"), { r: HIPS, l: UPA }) : t < 2.6 ? mix(idle(t, 2), { r: gesture(t, 1, ["point", "up", "point"]), l: HIPS }) : laughPose(t, 2) })]; },
+    top: (t) => [<Boom x={90} y={220} text="ДЕНЬГИ В КАНАВУ!" s={pop(t, 0.6, 9)} col="#FFFFFF" rot={-3} size={86} w={900} />, <Boom x={250} y={1380} text="БАМ!" s={pop(t, 1.6, 0.8)} col="#FFE45C" rot={-6} size={110} w={500} />, <Boom x={200} y={1380} text="ХА-ХА-ХА!" s={pop(t, 2.6, 9)} col="#FFE45C" rot={4} size={100} w={680} />] },
+  // 8.24 at night drivers fall asleep at the wheel (cab view)
+  { name: "M4", at: A.M4, scene: "hwy", p: C.M4, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [<Cab t={t} sleep={key([[0, 0], [1.4, 0.6], [2.0, 0.2], [2.6, 1]], t)} />, ...Zz(430, 520, t), <Label x={360} y={330} w={360} size={56} text="02:47" bg="#1E1418" fg="#9AFFD0" s={1} rot={0} />] },
+  // 11.20 the car quietly drifts right — towards the ditch and the pole (drone view)
+  { name: "M5", at: A.M5, scene: "hwy", p: C.M5, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [] },
+  // 14.27 the wheel hits the grooves: DRRRRR (low close-up, shaking)
+  { name: "M6", at: A.M6, scene: "hwy", p: C.M6, enter: "cut", cam: (t) => ({ s: 1.04, x: Math.sin(t * 90) * 12, y: Math.sin(t * 77) * 10 }),
+    top: (t) => [<Boom x={140} y={300} text="ДРРРРРР!" s={1} col="#FFE45C" rot={Math.sin(t * 30) * 4} size={130} w={800} />] },
+  // 16.41 inside: everything shakes, coffee spills, the driver wakes and steers back
+  { name: "M7", at: A.M7, scene: "hwy", p: C.M7, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [<Cab t={t} shake={t < 1.2 ? 1 : 0} wake={t > 0.3} steer={t > 0.9 && t < 1.9 ? -1 : 0} spill={cl(t / 0.6)} />] },
+  // 18.93 a month later the boss drives home from the party
+  { name: "M8", at: A.M8, scene: "hwy", p: C.M8, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [<Cab t={t} who="boss" party sleep={key([[0, 0], [1.6, 0], [2.3, 0.5]], t)} />, <Label x={190} y={330} w={700} size={50} text="ЧЕРЕЗ МЕСЯЦ" bg="#FFFFFF" s={pop(t, 0.05, 9)} rot={-3} />] },
+  // 21.33 his eyes close; the car drifts right towards the pole
+  { name: "M9", at: A.M9, scene: "hwy", p: C.M9, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [] },
+  // 23.52 DRRRRR! he wakes up
+  { name: "M10", at: A.M10, scene: "hwy", p: C.M10, enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [<Cab t={t} who="boss" party shake={1} wake={t > 0.25} steer={t > 0.6 ? -1 : 0} spill={cl(t / 0.5)} />, <Boom x={140} y={300} text="ДРРРРРР!" s={1} col="#FFE45C" rot={Math.sin(t * 30) * 4} size={130} w={800} />] },
+  // 24.60 the car swerves away a metre from the pole
+  { name: "M10b", at: A.M10b, scene: "hwy", p: C.M10b, enter: "cut", cam: (t) => ({ s: 1.0, x: t < 0.6 ? Math.sin(t * 90) * 10 : 0, y: 0 }),
+    top: (t) => [<Label x={330} y={300} w={420} size={66} text="1 МЕТР" bg="#FF5A4A" fg="#FFFFFF" s={pop(t, 0.5, 9)} rot={-3} />] },
+  // 26.12 next morning: the boss signs the order on the car bonnet
+  { name: "M11", at: A.M11, scene: "hwy", p: C.M11, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    mid: (t) => { const c = C.M11(t); return [DOR(c, [-10.0, 0, 3.6], { flip: true, face: { eyes: "smug", brows: "up", mouth: "smirk", look: [-1, 0] }, pose: mix(idle(t, 1), { r: HIPS, l: HIPS }) }), BOSS(c, [-11.6, 0, 3.0], { handR: H_PEN, face: { eyes: "open", brows: "sad", mouth: "flat", sweat: true, stache: true }, pose: mix(idle(t, 2), { r: armLoop(t, [[0, CHEST], [0.25, HOLD], [0.5, CHEST]]), l: HIPS, lean: 10 }) })]; },
+    top: (t) => [<Boom x={160} y={260} text="ПОДПИСАНО ✍" s={pop(t, 1.2, 9)} col="#FFFFFF" rot={-4} size={80} w={760} />] },
+  // 28.00 grooves on every highway — a column of mills
+  { name: "M11b", at: A.M11b, scene: "hwy", p: C.M11b, enter: "whip", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    top: (t) => [<Label x={130} y={260} w={820} size={52} text="НА ВСЕ ТРАССЫ" bg="#8FD06A" s={pop(t, 0.05, 9)} rot={-3} />] },
+  // 29.60 the road worker gets a bonus — and a new alarm clock that rings
+  { name: "M12", at: A.M12, scene: "hwy", p: C.M12, enter: "cut", cam: () => ({ s: 1.04, x: 0, y: 0 }),
+    mid: (t) => { const c = C.M12(t); return [DOR(c, [-9.9, 0, 3.6], { flip: true, handR: H_CASH, handL: t > 0.9 ? H_CLOCK : [], face: { eyes: "happy", brows: "up", mouth: "grin" }, pose: mix(idle(t, 1), { r: CHEST, l: t > 0.9 ? CHEST : HIPS, bob: t > 1.3 ? Math.sin(t * 40) * 4 : 0 }) }), BOSS(c, [-12.0, 0, 3.0], { face: { eyes: "open", brows: "sad", mouth: "flat", stache: true }, pose: mix(idle(t, 2), { r: armSeq(t, [[0, REACH_], [0.6, HIPS]]), l: HIPS }) })]; },
+    top: (t) => [<Boom x={280} y={1380} text="ДЗЫНЬ!" s={pop(t, 1.3, 9)} col="#FFE45C" rot={6} size={100} w={520} />] },
   // 31.85 loop
-  { name: "M11", at: A.M11, scene: "hwy", p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
-    mid: () => { const c = C.M1(0); return [...Driver(c, c.car, 0, "drv", true)]; },
+  { name: "M13", at: A.M13, scene: "hwy", p: () => C.M1(0), enter: "cut", cam: () => ({ s: 1.0, x: 0, y: 0 }),
+    mid: () => { const c = C.M1(0); return [DOR(c, [c.millpos + 0.6, 0, 3.8], { flip: true, face: { eyes: "smug", brows: "up", mouth: "smirk" }, pose: mix(idle(0, 1), { r: CHEST, l: CHEST }) })]; },
     top: () => [<Label x={40} y={180} w={1000} size={40} text="ЗАЧЕМ ЭТИ ПОЛОСЫ НА ОБОЧИНЕ?" bg="#FFE45C" s={1} rot={-3} />] },
 ];
 for (const s of SHOTS) s.enter = s.enter || "cut";
