@@ -28,3 +28,5 @@ projects/polosy/render/
 projects/*/render/
 projects/release/*.mp4
 projects/release/*.png
+projects/jungle/*/audio/mix.wav
+projects/jungle/*/audio/raw.wav
