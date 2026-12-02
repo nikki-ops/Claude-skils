@@ -26,3 +26,5 @@ projects/ghost/render/
 projects/podezd/render/
 projects/polosy/render/
 projects/*/render/
+projects/release/*.mp4
+projects/release/*.png
