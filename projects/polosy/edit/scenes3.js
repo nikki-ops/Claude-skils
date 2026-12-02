@@ -65,7 +65,7 @@ function buildHighway() {
   for (const z of [-3.6, 2.0]) { const e = mesh(scene, new THREE.PlaneGeometry(400, 0.14), W(0xf4f4f0, 0.6), 0, 0.004, z, false); e.rotation.x = -Math.PI / 2; }
   // rumble grooves on the right shoulder (z 2.2..3.2): many thin dark bars across
   const grooves = new THREE.Group(); scene.add(grooves); const gm = W(0x2a2a30, 0.9);
-  for (let i = -300; i < 300; i++) { const b = mesh(grooves, new THREE.BoxGeometry(0.12, 0.012, 0.9), gm, i * 0.35, 0.006, 2.7, false); }
+  for (let i = -300; i < 300; i++) { const b = mesh(grooves, new THREE.BoxGeometry(0.14, 0.02, 0.9), gm, i * 0.35, 0.012, 2.7, false); }
   const sh = mesh(scene, new THREE.PlaneGeometry(400, 1.4), new THREE.MeshStandardMaterial({ map: asph, roughness: 0.9 }), 0, 0.002, 2.7); sh.rotation.x = -Math.PI / 2;
   // grass, ditch, poles, trees, signs
   const grass = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#6a9a3a"; g.fillRect(0, 0, w, h); speck(g, w, h, 0.25, 4000, "30,70,10"); }, [60, 10]);
@@ -80,6 +80,9 @@ function buildHighway() {
   for (const [x, z] of [[0.7, 0.7], [0.7, -0.7]]) mesh(mill, new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14), W(0x111111), x, 0.3, z).rotation.x = Math.PI / 2;
   for (let i = 0; i < 6; i++) { const c = mesh(scene, new THREE.ConeGeometry(0.18, 0.6, 12), W(0xf26a1e, 0.5), -16 + i * 2.2, 0.3, 2.0, false); }
   const dust = Array.from({ length: 12 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xc8c0b0, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(s); return s; });
+  const PX = 52; mesh(scene, new THREE.CylinderGeometry(0.2, 0.24, 8, 10), W(0x7a6a5a, 0.8), PX, 4, 3.9); mesh(scene, new THREE.BoxGeometry(0.12, 0.12, 1.8), W(0x5a4a30), PX, 7.6, 3.9);
+  for (let k = 0; k < 4; k++) { const st = mesh(scene, new THREE.BoxGeometry(0.4, 0.06, 0.06), W(0xf4f4f0), PX, 1.0 + k * 0.6, 3.66, false); }
+  const mills = [mill, ...[1, 2, 3].map((k) => { const m2 = mill.clone(); m2.position.set(-10 - k * 9, 0, 2.7); scene.add(m2); return m2; })];
   const car0 = car(0xd8303c); scene.add(car0); const hl = new THREE.SpotLight(0xfff2c0, 0, 40, 0.5, 0.5, 1); scene.add(hl); scene.add(hl.target);
   const hemi = new THREE.HemisphereLight(0xe8f4ff, 0x8a7a60, 0.75); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.8); sun.position.set(-20, 30, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 30, bottom: -20, near: 1, far: 120 }); scene.add(sun);
@@ -88,7 +91,10 @@ function buildHighway() {
     scene.background = day.clone().lerp(night, N); scene.fog.color = scene.background; scene.environmentIntensity = 0.5 - 0.3 * N; hemi.intensity = 0.75 - 0.35 * N; hemi.color.setHex(N > 0.5 ? 0x8aa0d8 : 0xe8f4ff); sun.intensity = 1.8 - 1.5 * N;
     const c = P.car; car0.visible = !!c; if (c) { const sk = (P.shake || 0) * Math.sin(T * 90) * 0.06; car0.position.set(c[0], sk * 0.5 + Math.abs(sk), c[1]); car0.rotation.y = c[2] || 0; car0.rotation.z = sk; car0.userData.wheels.forEach((w) => (w.rotation.z = -c[0] / 0.36));
       hl.intensity = N * 60; hl.position.set(c[0] + 2.2, 0.8, c[1]); hl.target.position.set(c[0] + 20, 0, c[1] + (c[2] ? -Math.sin(c[2]) * 6 : 0)); }
-    const m = P.mill || 0; mill.position.x = -10 + (P.millx || 0); dust.forEach((s, k) => { s.visible = m > 0.01; const u = (T * 1.5 + k / 12) % 1; s.position.set(mill.position.x - 1.2 - u * 1.5, 0.3 + u * 1.2, 2.7 + Math.sin(k * 2) * 0.4); const sz = 0.3 + u * 0.8; s.scale.set(sz, sz, 1); s.material.opacity = 0.6 * (1 - u) * m; });
+    const cut = P.cut ?? 999; grooves.children.forEach((b) => (b.visible = b.position.x < cut));
+    mills.forEach((m2, k) => (m2.visible = k === 0 || !!P.column)); if (P.column) mills.forEach((m2, k) => (m2.position.x = -10 - k * 9 + (P.millx || 0)));
+    if (P.pov) car0.visible = false;
+    const m = P.mill || 0; mill.position.x = (P.millpos ?? -10) + (P.millx || 0); dust.forEach((s, k) => { s.visible = m > 0.01; const u = (T * 1.5 + k / 12) % 1; s.position.set(mill.position.x - 1.2 - u * 1.5, 0.3 + u * 1.2, 2.7 + Math.sin(k * 2) * 0.4); const sz = 0.3 + u * 0.8; s.scale.set(sz, sz, 1); s.material.opacity = 0.6 * (1 - u) * m; });
   } };
 }
 const BUILD = { hwy: buildHighway };
