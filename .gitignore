@@ -30,3 +30,5 @@ projects/release/*.mp4
 projects/release/*.png
 projects/jungle/*/audio/mix.wav
 projects/jungle/*/audio/raw.wav
+projects/jungle/out/
+projects/jungle/render/
