@@ -32,3 +32,5 @@ projects/jungle/*/audio/mix.wav
 projects/jungle/*/audio/raw.wav
 projects/jungle/out/
 projects/jungle/render/
+projects/krivoy/render/
+projects/krivoy/audio/raw.wav

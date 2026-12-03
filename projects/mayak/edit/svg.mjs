@@ -54,7 +54,7 @@ export function toSVG(n, t) {
   }
   if (n.type === "path") {
     const d = p.morphTo ? lerpPath(p.d, p.morphTo, a.morphProgress ?? 0) : p.d;
-    const st = p.stroke ? ` stroke="${col(p.stroke.color)}" stroke-width="${p.stroke.width}" stroke-linecap="${p.stroke.cap || "butt"}" stroke-linejoin="round"` : "";
+    const st = p.stroke ? ` stroke="${col(p.stroke.color)}" stroke-width="${p.stroke.width}" stroke-linecap="${p.stroke.cap || "butt"}" stroke-linejoin="round"${p.stroke.dash ? ` stroke-dasharray="${p.stroke.dash.join(" ")}"` : ""}` : "";
     return `<path transform="translate(${p.x || 0} ${p.y || 0})" d="${d}" fill="${p.fill ? col(p.fill) : "none"}"${st}${O}${filt(p)}/>`;
   }
   if (n.type === "rect") {
