@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const B = "/home/user/Claude-skils/projects/dvoyka";
 const covers = [
-  { img: B + "/render/nocap/f0110.png", out: B + "/publish/cover_A.png", top: "ДВОЙКА ОБОИМ ✍️", bot: "НО ПОДСКАЗАЛА УЧИЛКА 😏", col: "#FFE45C", y: 200 },
-  { img: B + "/render/nocap/f0110.png", out: B + "/publish/cover_TT.png", top: "ДВОЙКА ОБОИМ ✍️", bot: "НО ПОДСКАЗАЛА УЧИЛКА 😏", col: "#FFE45C", y: 300 },
+  { img: B + "/render/nocap/f0110.png", out: B + "/publish/cover_A.png", top: "ДВОЙКА ОБОИМ ✍️", bot: "НО ПОДСКАЗАЛА УЧИЛКА 😏", col: "#FFE45C", y: 240 },
+  { img: B + "/render/nocap/f0110.png", out: B + "/publish/cover_TT.png", top: "ДВОЙКА ОБОИМ ✍️", bot: "НО ПОДСКАЗАЛА УЧИЛКА 😏", col: "#FFE45C", y: 330 },
 ];
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 for (const c of covers) {
