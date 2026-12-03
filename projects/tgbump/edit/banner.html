@@ -22,6 +22,7 @@
   #cur{display:inline-block;width:3px;height:34px;background:#2AABEE;vertical-align:middle;margin-left:2px}
 </style></head>
 <body>
+<div id="stage" style="position:absolute;left:0;top:0;width:1280px;height:720px">
 <div id="card">
   <div id="sparks"></div>
   <div id="slogan"></div>
@@ -43,7 +44,9 @@
   <div id="q"></div>
   <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="14" cy="14" r="10" stroke="#1E1418" stroke-width="5" fill="none"/><path d="M22 22 L31 31" stroke="#1E1418" stroke-width="5" stroke-linecap="round"/></svg>
 </div>
+</div>
 <script>
+const BOT = location.search.includes("bottom"); // variant: slides up from the bottom and back down
 const $ = (id) => document.getElementById(id);
 const cl = (u) => Math.max(0, Math.min(1, u)), ease = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 const back = (u) => { u = cl(u); const c = 2.2; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
@@ -65,10 +68,12 @@ const headPos = (t) => { const u = ease((t - 0.15) / 0.8), p0 = [-140, 760], p1 
   const x = (1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], y = (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]; return [x, y, u]; };
 window.draw = (t) => {
   // card in / out
-  const cin = back(t / 0.32), cout = ease((t - 5.12) / 0.33);
+  const cin = back(t / 0.32), cout = BOT ? 0 : ease((t - 5.12) / 0.33);
   const cs = (t < 0.32 ? 0.15 + 0.85 * cin : 1) * (1 - 0.55 * cout), cb = t < 0.32 ? 14 * (1 - cl(t / 0.32)) : 16 * cout;
   $("card").style.transform = `scale(${cs}, ${cs * (t < 0.32 ? 0.6 + 0.4 * cl(t / 0.32) : 1)})`;
   $("card").style.filter = `blur(${cb}px)`; $("card").style.opacity = t < 0.04 ? t / 0.04 : 1 - cl((t - 5.3) / 0.15);
+  if (BOT) { $("card").style.transform = "none"; $("card").style.filter = "none"; $("card").style.opacity = 1;
+    $("stage").style.transform = `translateY(${150 + (1 - back(t / 0.45)) * 620 + ease((t - 5.05) / 0.4) * 640}px)`; }
   // embers drift up
   SP.forEach((s) => { const y = ((s.y - t * s.v) % 380 + 380) % 380; s.d.style.transform = `translate(${s.x + Math.sin(t * 2 + s.ph) * 10}px, ${y}px) scale(${s.s})`; s.d.style.opacity = 0.25 + 0.35 * Math.sin(t * 3 + s.ph) ** 2; });
   // flying head + speed lines
@@ -78,7 +83,7 @@ window.draw = (t) => {
   const bob = t > 1.3 ? Math.sin((t - 1.3) * 3) * 3 : 0;
   const cardC = [640, 290]; const hxx = cardC[0] + (hx - cardC[0]) * (t > 5.12 ? 1 - 0.55 * cout : 1), hyy = cardC[1] + (hy - cardC[1]) * (t > 5.12 ? 1 - 0.55 * cout : 1);
   $("head").style.transform = `translate(${hxx - 100}px, ${hyy - 120 + bob}px) rotate(${rot}deg) scale(${hs * sq}, ${hs / sq})`;
-  $("head").style.opacity = t < 0.15 ? 0 : 1 - cl((t - 5.3) / 0.15); $("head").style.filter = t > 5.12 ? `blur(${16 * cout}px)` : t < 0.95 ? `blur(${2 * (1 - hu)}px)` : "none";
+  $("head").style.opacity = t < 0.15 ? 0 : BOT ? 1 : 1 - cl((t - 5.3) / 0.15); $("head").style.filter = t > 5.12 ? `blur(${16 * cout}px)` : t < 0.95 ? `blur(${2 * (1 - hu)}px)` : "none";
   let L = ""; if (t > 0.2 && t < 1.0) { const [px, py] = headPos(t - 0.06); const dx = hx - px, dy = hy - py, n = Math.hypot(dx, dy) || 1;
     for (let i = -1; i <= 1; i++) { const ox = -dy / n * i * 34, oy = dx / n * i * 34, len = 120 + 40 * (i === 0);
       L += `<path d="M${hx - dx / n * 70 + ox} ${hy - dy / n * 70 + oy} L${hx - dx / n * (70 + len) + ox} ${hy - dy / n * (70 + len) + oy}" stroke="#FFE45C" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`; } }
@@ -93,10 +98,10 @@ window.draw = (t) => {
   SL.forEach((s, i) => { const u = (t - 1.6 - i * 0.034) / 0.1; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 22}px)`; });
   FI.forEach((s, i) => { const u = (t - 2.85 - i * 0.025) / 0.1; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 18}px)`; });
   // search bar: slides up 2.3, types query 2.6..3.2, unhooks and falls 4.75..5.1
-  const bu = back((t - 2.3) / 0.3), fall = cl((t - 4.75) / 0.4);
+  const bu = back((t - 2.3) / 0.3), fall = BOT ? 0 : cl((t - 4.75) / 0.4);
   const by = (1 - bu) * 140 + fall * fall * 420, brot = -28 * ease(fall / 0.4) - fall * 20;
-  $("bar").style.transform = `translateY(${by}px) rotate(${t > 4.75 ? brot : 0}deg) scale(${0.6 + 0.4 * cl(bu)})`;
-  $("bar").style.opacity = t < 2.3 ? 0 : 1 - cl((t - 5.0) / 0.12);
+  $("bar").style.transform = `translateY(${by}px) rotate(${t > 4.75 && !BOT ? brot : 0}deg) scale(${0.6 + 0.4 * cl(bu)})`;
+  $("bar").style.opacity = t < 2.3 ? 0 : BOT ? 1 : 1 - cl((t - 5.0) / 0.12);
   const nq = Math.floor(cl((t - 2.6) / 0.6) * Q.length); $("qt").textContent = Q.slice(0, nq);
   $("cur").style.opacity = Math.floor(t * 4) % 2 ? 1 : 0;
 };
