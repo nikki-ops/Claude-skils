@@ -225,7 +225,7 @@ export const SHOTS = [
     top: (t) => [<Label x={340} y={230} w={400} size={80} text="1 М" bg="#FFE45C" s={pop(t, 0.2, 9)} rot={-4} />] },
   // 48.29 Monday: no asphalt — the boss himself shovels gravel next to the worker
   { name: "U20", at: A.U20, scene: "mtn", p: (t) => C.U1(t * 0.6), enter: "fade", cam: (t) => ({ s: 1.0, x: 0, y: 0 }),
-    mid: (t) => { const c = C.U1(t * 0.6); return [...shoveler(c, onRamp(8.0, -0.3), t + 0.4, 1.1, false, { eyes: "squint", brows: "sad", mouth: "flat", glasses: true, sweat: true }, [], "boss", HELMET("#F2F2F2")),
+    mid: (t) => { const c = C.U1(t * 0.6); return [...shoveler(c, onRamp(8.0, -2.15), t + 0.4, 1.1, false, { eyes: "squint", brows: "sad", mouth: "flat", glasses: true, sweat: true }, [], "boss", HELMET("#F2F2F2")),
       ...shoveler(c, WPOS, t, 0.9, false, { eyes: "smug", brows: "smug", mouth: "grin" }, VEST)]; },
     top: (t) => [<Label x={190} y={600} w={700} size={64} text="ПН: ЕЩЁ ГРАВИЙ" bg="#FFE45C" s={pop(t, 1.79, 1.2)} rot={-3} />] },
   // 51.35 loop: identical to the first frame
