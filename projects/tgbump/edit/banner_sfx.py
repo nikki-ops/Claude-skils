@@ -1,12 +1,18 @@
 """SFX for the 5.5 s «Мультфабрика» TG banner. numpy only. usage: python3 banner_sfx.py out.wav"""
 import sys, wave
 import numpy as np
-SR = 48000; T = 5.5; N = int(SR * T); out = np.zeros(N); rng = np.random.default_rng(5)
+SR = 48000; T = float(sys.argv[2]) if len(sys.argv) > 2 else 3.0
+KN = [0, 0.5, 1.4, T - 0.4, T]; KO = [0, 0.95, 3.25, 4.75, 5.5]
+def nt(o):  # original 5.5 s timeline -> new time
+    for i in range(4):
+        if o <= KO[i + 1]: return KN[i] + (o - KO[i]) / (KO[i + 1] - KO[i]) * (KN[i + 1] - KN[i])
+    return T
+N = int(SR * T); out = np.zeros(N); rng = np.random.default_rng(5)
 def env(n, a=0.002, d=0.1): t = np.arange(n) / SR; return np.minimum(1, t / a) * np.exp(-t / d)
 def bp(x, lo, hi):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); X[(f < lo) | (f > hi)] = 0; return np.fft.irfft(X, len(x))
 def add(t0, s, g=1.0):
-    i = int(t0 * SR); j = min(N, i + len(s)); out[i:j] += s[:j - i] * g
+    i = int(nt(t0) * SR); j = min(N, i + len(s)); out[i:j] += s[:j - i] * g
 noise = lambda n: rng.standard_normal(n)
 def whoosh(d, lo, hi, rise=True):
     n = int(SR * d); x = bp(noise(n), lo, hi); e = np.sin(np.pi * np.linspace(0, 1, n)) ** 2
@@ -20,7 +26,7 @@ def ding(f=1318):
     n = int(SR * 0.6); t = np.arange(n) / SR
     return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for a, r, k in [(1, 1, 6), (0.4, 2, 9), (0.2, 3, 14)]) * np.minimum(1, t / 0.002)
 add(0.0, whoosh(0.4, 400, 3000), 0.5)                     # card in
-add(0.12, whoosh(0.85, 800, 6000), 0.45)                  # head flight
+add(0.12, whoosh(0.45, 800, 6000), 0.45)                  # head flight
 add(0.95, sweep(180, 620, 0.18, dec=0.06), 0.8)          # landing pop
 add(0.95, bp(noise(int(SR * 0.1)), 60, 400) * env(int(SR * 0.1), 0.001, 0.03), 0.8)
 for i in range(12): add(0.98 + i * 0.05, sweep(900 + i * 60, 1400 + i * 60, 0.05, dec=0.015), 0.25)   # logo letters
