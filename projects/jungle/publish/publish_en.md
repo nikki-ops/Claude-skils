@@ -12,7 +12,6 @@
 
 Chapters:
 0:00 The 2-mile fall
-0:06 Peru, 1971
 0:18 The storm
 0:38 Alone in the jungle
 0:49 Dad's rule
@@ -21,7 +20,6 @@ Chapters:
 1:24 Day 6 — caimans
 1:36 Day 9 — the hut
 1:59 Day 11 — lumberjacks
-2:10 1 of 92
 2:13 Years later
 
 ## Tags
