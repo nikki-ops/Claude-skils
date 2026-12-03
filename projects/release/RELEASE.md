@@ -480,3 +480,75 @@
 Отметь шумного коллегу 👇
 #reels #офис #изобретения #мультик #хитрыйплан
 **VK (подпись):** Гена пришёл в офис в шлеме с кислородом — над ним ржали, пока начальнику не понадобилась тишина 🪖 #клипы #офис #мультик
+
+---
+# ДЛИННЫЕ РОЛИКИ (16:9) — не занимают слот шортса в 12:00
+
+## 18. «Джулиана Кёпке» (RU, 2:27) — вечером, 18:00–19:00 МСК
+Файлы: `18_jungle_ru.mp4`, `18_jungle_ru_cover.png`
+
+**Названия:**
+1. Она упала с неба на 3 км в джунгли. И выжила 11 дней одна
+2. Девушка 3 км падала в кресле самолёта. Дальше было страшнее
+3. 1 из 92: как девушка выбралась из джунглей Амазонки
+
+**Теги (YouTube):** джулиана кёпке, выживание в джунглях, авиакатастрофа, реальная история, выжила одна, амазонка, перу 1971, упала с самолёта, история выживания, хитрый план
+
+**Описание (YouTube, вставлять целиком):**
+> Падение с 3 км, 11 дней в джунглях, черви в ране и бензин вместо лекарства. История девушки, которую джунгли не убили, а спасли.
+>
+> 0:00 Падение с 3 км
+> 0:21 Гроза
+> 0:38 Одна в джунглях
+> 0:50 Правило отца
+> 0:58 День 1 — ручей
+> 1:10 День 4 — самолёты
+> 1:24 День 6 — кайманы
+> 1:36 День 9 — хижина
+> 1:57 День 11 — лесорубы
+> 2:11 Через много лет
+>
+> #выживание #реальнаяистория #джунгли #авиакатастрофа
+
+Запасные описания:
+2. 24 декабря 1971 года молния ударила в самолёт над Перу. 17-летняя девушка падала 3 км, пристёгнутая к ряду кресел, — и очнулась одна в джунглях Амазонки. 11 дней она шла за водой по правилу отца. Из 92 человек на борту выжила только она.
+3. Реальная история Джулианы Кёпке: без еды, без очков, с раной на руке — по ручьям и рекам мимо кайманов и скатов.
+
+**Закреп:** А вы бы стали ждать спасателей у кресел — или пошли бы за водой? 🌊
+
+**TikTok (подпись):** падала 3 км в кресле самолёта — и выжила 😳 полная история на YouTube «Хитрый План» #выживание #реальнаяистория #джунгли #авиакатастрофа #хитрыйплан
+**Instagram (подпись):** 3 км падения. 11 дней в джунглях. Одна из 92 🌿
+История Джулианы Кёпке — полное видео на YouTube
+#reels #выживание #реальнаяистория #джунгли #хитрыйплан
+**VK (видео, можно целиком 16:9):** Она упала с неба в джунгли Амазонки и выжила одна из 92 человек. 11 дней она шла за водой 🌿 #выживание #реальнаяистория #джунгли #авиакатастрофа
+
+## 19. «Juliane Koepcke» (EN, Loophole Lab, 2:30) — 17:00 New York (01:00 МСК)
+Files: `19_jungle_en_LoopholeLab.mp4`, `19_jungle_en_cover.png`
+
+**Titles:**
+1. She Fell 2 Miles Into the Jungle — and Survived 11 Days Alone
+2. This Girl Fell From a Plane Strapped to Her Seat. Then It Got Worse
+3. 1 of 92: How a Teen Walked Out of the Amazon Alone
+
+**Tags (YouTube):** juliane koepcke, jungle survival, plane crash survivor, true story, amazon rainforest, lansa flight 508, survived alone, fell from a plane, survival story, loophole lab, animated true story
+
+**Description (paste as is):**
+> A two-mile fall, 11 days in the rainforest, gasoline instead of medicine. The story of a girl the jungle didn't kill — it saved her.
+>
+> 0:00 The 2-mile fall
+> 0:18 The storm
+> 0:38 Alone in the jungle
+> 0:49 Dad's rule
+> 0:58 Day 1 — the stream
+> 1:11 Day 4 — rescue planes
+> 1:24 Day 6 — caimans
+> 1:36 Day 9 — the hut
+> 1:59 Day 11 — lumberjacks
+> 2:13 Years later
+>
+> #survival #truestory #jungle #planecrash
+
+**Pinned comment:** Would you have waited by the seats for rescue — or followed the water? 🌊
+
+**TikTok:** she fell 2 miles strapped to her seat — and lived 😳 full story on Loophole Lab #survival #truestory #jungle #planecrash
+**Instagram:** 2 miles. 11 days. 1 of 92. The story of Juliane Koepcke 🌿 Full video on YouTube #reels #survival #truestory #jungle #loopholelab
