@@ -10,15 +10,15 @@
   #slogan{position:absolute;left:44px;top:40px;color:#fff;font-weight:900;font-size:50px;line-height:1.0;letter-spacing:-0.5px}
   #slogan span,#logo span,#q span,#find span{display:inline-block;white-space:pre}
   #find{position:absolute;left:46px;top:240px;color:#2AABEE;font-weight:900;font-size:36px;line-height:1.0}
-  #logo{position:absolute;left:592px;top:122px;white-space:nowrap;font-weight:900;line-height:0.92}
-  #logo .a{font-size:76px;color:#FFE45C}
-  #logo .b{font-size:76px;color:#2AABEE}
+  #logo{position:absolute;left:600px;top:132px;white-space:nowrap;font-weight:900;line-height:0.92}
+  #logo .a{font-size:96px;color:#FFE45C}
+  #logo .b{font-size:44px;color:#2AABEE;margin-top:4px}
   #logo div{-webkit-text-stroke:0}
-  #head{position:absolute;left:0;top:0;width:200px;height:220px;transform-origin:100px 120px}
+  #head{position:absolute;left:0;top:0;width:200px;height:290px;transform-origin:100px 190px}
   #lines{position:absolute;left:0;top:0;width:1280px;height:720px}
   #bar{position:absolute;left:400px;top:452px;width:480px;height:76px;border-radius:38px;background:#fff;border:6px solid #1E1418;box-sizing:border-box;
     display:flex;align-items:center;padding:0 18px;gap:14px;transform-origin:120px 38px;box-shadow:5px 7px 0 #1E1418}
-  #q{flex:1;font-weight:900;font-size:32px;color:#1E1418}
+  #q{flex:1;font-weight:900;font-size:31px;color:#1E1418;white-space:nowrap;overflow:hidden}
   #cur{display:inline-block;width:3px;height:34px;background:#2AABEE;vertical-align:middle;margin-left:2px}
 </style></head>
 <body>
@@ -30,15 +30,7 @@
   <div id="logo"><div class="a"></div><div class="b"></div></div>
 </div>
 <svg id="lines" viewBox="0 0 1280 720"></svg>
-<svg id="head" viewBox="-100 -130 200 220">
-  <path d="M-66 -30 L-58 -92 L-34 -52 L-12 -112 L8 -54 L32 -104 L48 -52 L70 -86 L66 -30 Z" fill="#D8642A" stroke="#1E1418" stroke-width="7" stroke-linejoin="round"/>
-  <circle cx="0" cy="0" r="74" fill="#F5D3A8" stroke="#1E1418" stroke-width="8"/>
-  <path d="M-46 -30 L-14 -22 M14 -22 L46 -32" stroke="#1E1418" stroke-width="8" stroke-linecap="round"/>
-  <g id="eyeL"><path d="M-42 -6 Q-28 2 -14 -6" stroke="#1E1418" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-36 -3 A8 8 0 0 0 -20 -3 Z" fill="#1E1418"/></g>
-  <g id="eyeR"><path d="M14 -6 Q28 2 42 -6" stroke="#1E1418" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 -3 A8 8 0 0 0 36 -3 Z" fill="#1E1418"/></g>
-  <path id="wink" d="M14 -2 Q28 -16 42 -2" stroke="#1E1418" stroke-width="7" fill="none" stroke-linecap="round" opacity="0"/>
-  <path id="mouth" d="M-20 30 Q6 44 30 22" stroke="#1E1418" stroke-width="8" fill="none" stroke-linecap="round"/>
-</svg>
+<svg id="head" viewBox="-100 -190 200 290"></svg>
 <div id="bar">
   <svg width="40" height="40" viewBox="-25 -25 50 50"><circle r="22" fill="#2AABEE"/><path d="M-13 1 L14 -10 L9 12 L2 6 L-2 11 L-3 4 Z" fill="#fff"/></svg>
   <div id="q"></div>
@@ -55,15 +47,15 @@ const spanify = (el, lines, cls) => { el.innerHTML = ""; const out = [];
   return out; };
 const SL = spanify($("slogan"), ["учу делать", "мультики", "на миллион"]);
 const FI = spanify($("find"), ["ищи в telegram"]);
-const LA = spanify($("logo").children[0], ["МУЛЬТ"]); const LB = spanify($("logo").children[1], ["ФАБРИКА"]);
-const LOGO = [...LA, ...LB];
+const LA = spanify($("logo").children[0], ["КУХНЯ"]); const LB = spanify($("logo").children[1], ["ХИТРОГО ПЛАНА"]);
+const LOGO = [...LA, ...LB].filter((x) => x.textContent !== " ");
 $("logo").innerHTML = ""; const la = document.createElement("div"); la.className = "a"; LA.forEach((s) => la.appendChild(s)); const lb = document.createElement("div"); lb.className = "b"; LB.forEach((s) => lb.appendChild(s)); $("logo").append(la, lb);
-const Q = "Мультфабрика"; $("q").innerHTML = '<span id="qt"></span><span id="cur"></span>';
+const Q = window.HANDLE || "@hitryplan_kitchen"; $("q").innerHTML = '<span id="qt"></span><span id="cur"></span>';
 // embers
 let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 const SP = Array.from({ length: 26 }, () => { const d = document.createElement("div"); d.className = "spark"; $("sparks").appendChild(d); return { d, x: r() * 1100, y: r() * 380, v: 20 + r() * 40, ph: r() * 6, s: 0.4 + r() * 0.8 }; });
 // head flight: bottom-left -> logo mark (lands at 0.95)
-const HEAD_END = [588, 292];
+const HEAD_END = [584, 318];
 const headPos = (t) => { const u = ease((t - 0.15) / 0.8), p0 = [-140, 760], p1 = [260, 160], p2 = HEAD_END;
   const x = (1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], y = (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]; return [x, y, u]; };
 window.draw = (t) => {
@@ -79,10 +71,10 @@ window.draw = (t) => {
   // flying head + speed lines
   const [hx, hy, hu] = headPos(t); const land = t - 0.95;
   const sq = land > 0 && land < 0.3 ? 1 + 0.18 * Math.sin(land * 30) * Math.exp(-land * 10) : 1;
-  const hs = 1.1 * (t < 0.95 ? 0.55 + 0.45 * hu : 1) * (1 - 0.55 * cout), rot = t < 0.95 ? (1 - hu) * -260 : 0;
+  const hs = 0.98 * (t < 0.95 ? 0.55 + 0.45 * hu : 1) * (1 - 0.55 * cout), rot = t < 0.95 ? (1 - hu) * -260 : 0;
   const bob = t > 1.3 ? Math.sin((t - 1.3) * 3) * 3 : 0;
   const cardC = [640, 290]; const hxx = cardC[0] + (hx - cardC[0]) * (t > 5.12 ? 1 - 0.55 * cout : 1), hyy = cardC[1] + (hy - cardC[1]) * (t > 5.12 ? 1 - 0.55 * cout : 1);
-  $("head").style.transform = `translate(${hxx - 100}px, ${hyy - 120 + bob}px) rotate(${rot}deg) scale(${hs * sq}, ${hs / sq})`;
+  $("head").style.transform = `translate(${hxx - 100}px, ${hyy - 190 + bob}px) rotate(${rot}deg) scale(${hs * sq}, ${hs / sq})`;
   $("head").style.opacity = t < 0.15 ? 0 : BOT ? 1 : 1 - cl((t - 5.3) / 0.15); $("head").style.filter = t > 5.12 ? `blur(${16 * cout}px)` : t < 0.95 ? `blur(${2 * (1 - hu)}px)` : "none";
   let L = ""; if (t > 0.2 && t < 1.0) { const [px, py] = headPos(t - 0.06); const dx = hx - px, dy = hy - py, n = Math.hypot(dx, dy) || 1;
     for (let i = -1; i <= 1; i++) { const ox = -dy / n * i * 34, oy = dx / n * i * 34, len = 120 + 40 * (i === 0);
@@ -90,10 +82,10 @@ window.draw = (t) => {
   if (land > 0 && land < 0.35) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, r0 = 110 + land * 260, r1 = r0 + 30 * (1 - land / 0.35);
     L += `<path d="M${hx + Math.cos(a) * r0} ${hy + Math.sin(a) * r0} L${hx + Math.cos(a) * r1} ${hy + Math.sin(a) * r1}" stroke="#FFE45C" stroke-width="6" stroke-linecap="round"/>`; }
   $("lines").innerHTML = L;
-  const wink = t > 3.75 && t < 4.05; $("eyeR").style.opacity = wink ? 0 : 1; $("wink").style.opacity = wink ? 1 : 0;
-  $("mouth").setAttribute("d", t > 3.75 ? "M-26 22 Q4 52 32 20" : "M-20 30 Q6 44 30 22");
+  const mood = t > 3.75 && t < 4.05 ? "wink" : t > 3.75 ? "grin" : "smug";
+  if (window.CHEF && $("head").dataset.m !== mood) { $("head").innerHTML = window.CHEF[mood]; $("head").dataset.m = mood; }
   // logo letters pop 0.95..1.55
-  LOGO.forEach((s, i) => { const u = (t - 0.98 - i * 0.05) / 0.16; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 40}px) scale(${0.3 + 0.7 * back(u)})`; });
+  LOGO.forEach((s, i) => { const u = (t - 0.98 - i * 0.034) / 0.16; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 40}px) scale(${0.3 + 0.7 * back(u)})`; });
   // slogan typing 1.6..2.55
   SL.forEach((s, i) => { const u = (t - 1.6 - i * 0.034) / 0.1; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 22}px)`; });
   FI.forEach((s, i) => { const u = (t - 2.85 - i * 0.025) / 0.1; s.style.opacity = u > 0 ? 1 : 0; s.style.transform = `translateY(${(1 - back(u)) * 18}px)`; });
@@ -102,7 +94,7 @@ window.draw = (t) => {
   const by = (1 - bu) * 140 + fall * fall * 420, brot = -28 * ease(fall / 0.4) - fall * 20;
   $("bar").style.transform = `translateY(${by}px) rotate(${t > 4.75 && !BOT ? brot : 0}deg) scale(${0.6 + 0.4 * cl(bu)})`;
   $("bar").style.opacity = t < 2.3 ? 0 : BOT ? 1 : 1 - cl((t - 5.0) / 0.12);
-  const nq = Math.floor(cl((t - 2.6) / 0.6) * Q.length); $("qt").textContent = Q.slice(0, nq);
+  const nq = Math.floor(cl((t - 2.6) / 0.6) * (window.HANDLE || Q).length); $("qt").textContent = (window.HANDLE || Q).slice(0, nq);
   $("cur").style.opacity = Math.floor(t * 4) % 2 ? 1 : 0;
 };
 window.draw(0);

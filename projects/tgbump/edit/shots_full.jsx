@@ -1,4 +1,4 @@
-// «Мультфабрика» — 1.6 s TG insert, Dipper: «Хочешь так же? Учу — в телеге!» Petya at the board with a phone (Telegram).
+// «Кухня Хитрого Плана» — 1.6 s TG insert, Dipper: «Хочешь так же? Учу — в телеге!» Petya at the board with a phone (Telegram).
 import { Toon, OUTFIT, INK } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/char.jsx";
 import { armSeq, armLoop, gesture, stand as idle, walk, crouch, jump, laughPose, mix, along, kneeUp } from "../../../.claude/skills/toon3d-shorts-higgsedit/templates/boat-lantern/edit3d/motion.mjs";
 OUTFIT.mi = { body: "#B8344A", shade: "#8A2234", hat: null };
@@ -43,6 +43,11 @@ const MK = (o, H, hold, base) => (c, Pp, opt = {}) => { const st = stand(c, Pp[0
 const MI = MK("mi", 1.68, [...COLLAR, ...BUN], { eyes: "squint", brows: "angry", mouth: "teeth", glasses: true });
 const VASYA = MK("vasya", 1.38, HAIR("#6A4A2A", 0), { eyes: "open", brows: "flat", mouth: "flat" });
 const PETYA = MK("petya", 1.38, HAIR("#D8642A", 1), { eyes: "smug", brows: "smug", mouth: "smirk" });
+const CHEFHAT = [P_("M180 110 L190 70 L215 100 L240 68 L262 100 L288 68 L312 100 L338 68 L360 100 L385 70 L410 100 L420 110 Z", { fill: "#D8642A", stroke: { width: 6, color: INK, join: "round" } }),
+  P_("M175 70 C105 66 110 -40 185 -28 C190 -110 330 -120 345 -36 C430 -56 450 66 425 70 Z", { fill: "#FFFFFF", stroke: { width: 9, color: INK, join: "round" } }),
+  P_("M250 -40 C252 0 254 30 256 62 M330 -40 C328 0 326 30 326 62", { stroke: { width: 6, color: "#C8C8C8", cap: "round" } }),
+  P_("M168 62 L432 62 L432 108 L168 108 Z", { fill: "#FFFFFF", stroke: { width: 9, color: INK, join: "round" } })];
+const PETYA_CHEF = MK("petya", 1.38, CHEFHAT, { eyes: "smug", brows: "smug", mouth: "smirk" });
 const KID = (i) => MK("k" + (i % 8), 1.32 + (i % 3) * 0.04, HAIR(["#2A1E1A", "#E8C060", "#6A4A2A", "#1E1E2A"][i % 4], [0, 2, 1, 2, 0][i % 5]), { eyes: "open", brows: "flat", mouth: "flat" });
 const SITY = -0.12;
 // pupils in the seats (col, row, side) -> world feet point
@@ -77,14 +82,14 @@ const Brand = (t) => { const s = key([[0, 0.6], [0.12, 1.08], [0.22, 1]], t);
   return <frame x={70} y={1520} width={940} height={260} layout="none" origin="center" animate={S(s, -2)}>
     <rect x={12} y={16} width={916} height={150} radius={26} fill="#1E1418" />
     <rect x={0} y={0} width={916} height={150} radius={26} fill="#FFE45C" strokeColor={INK} strokeWidth={8} />
-    <text x={0} y={22} width={916} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={100} color="#1E1418">МУЛЬТФАБРИКА</text>
-    <rect x={208} y={168} width={500} height={78} radius={39} fill="#2AABEE" strokeColor={INK} strokeWidth={6} />
-    <text x={208} y={180} width={500} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={48} color="#FFFFFF">ищи в Telegram</text>
+    <text x={0} y={38} width={916} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={64} color="#1E1418">КУХНЯ ХИТРОГО ПЛАНА</text>
+    <rect x={168} y={168} width={580} height={78} radius={39} fill="#2AABEE" strokeColor={INK} strokeWidth={6} />
+    <text x={168} y={182} width={580} align="center" fontFamily="Montserrat" fontWeight={800} fontSize={44} color="#FFFFFF">@hitryplan_kitchen</text>
   </frame>; };
 export const SHOTS = [
   { name: "B1", at: 0, scene: "cls", p: CAM, enter: "cut", blur: 3, cam: (t) => ({ s: key([[0, 1.14], [0.28, 1.0]], t), x: 0, y: 0 }),
     mid: (t) => { const c = CAM(t), sh = t > 1.1 && t < 1.5 ? Math.sin(t * 60) * 6 : 0, late = t > 0.68;
-      return [PETYA(c, PP, { face: late ? { eyes: "happy", brows: "up", mouth: "grin" } : { eyes: "smug", brows: "up", mouth: "smirk", look: [0, 0] }, pose: mix(idle(t, 9), { r: CHESTG, l: CHESTG, lean: late ? Math.sin((t - 0.68) * 9) * 3 : 0 }), hold: PHONE(sh) })]; },
+      return [PETYA_CHEF(c, PP, { face: late ? { eyes: "happy", brows: "up", mouth: "grin" } : { eyes: "smug", brows: "up", mouth: "smirk", look: [0, 0] }, pose: mix(idle(t, 9), { r: CHESTG, l: CHESTG, lean: late ? Math.sin((t - 0.68) * 9) * 3 : 0 }), hold: PHONE(sh) })]; },
     top: (t) => globalThis.process?.env?.CLEAN ? [] : [<Flash a={key([[0, 0.7], [0.15, 0]], t)} />,
       <Boom x={60} y={250} text="ХОЧЕШЬ ТАК ЖЕ?" s={pop(t, 0.02, 0.66)} col="#FFFFFF" rot={-4} size={96} w={960} />,
       <Boom x={60} y={250} text="УЧУ — В ТЕЛЕГЕ!" s={pop(t, 0.68, 9)} col="#2AABEE" rot={3} size={96} w={960} />,
